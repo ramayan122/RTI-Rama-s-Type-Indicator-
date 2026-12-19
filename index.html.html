@@ -1,789 +1,776 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>RTI · نظام الشخصيات المتوازنة</title>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Tajawal', sans-serif;
-      text-align: center;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#06070d">
+<meta name="description" content="Rama's Type Indicator (RTI): اختبار شخصية من 60 سؤالاً يكشف نمطك من بين 81 نمطاً بإضافة القطب المتوازن لكل محور.">
+<title>RTI · Rama's Type Indicator — اكتشف نمطك من 81 نمطاً</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@property --aura{syntax:'<color>';inherits:true;initial-value:#6c8cff}
+:root{
+  --bg:#06070d;--ink:#eef1fb;--muted:#9aa3bd;--dim:#6b7391;
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.17);--card:rgba(255,255,255,.035);
+  --aura:#6c8cff;--teal:#2dd4bf;--pink:#e879f9;
+  --font:'IBM Plex Sans Arabic','Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  transition:--aura .8s ease;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.7;font-size:16px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(62vw 46vh at 88% -6%,color-mix(in srgb,var(--aura) 30%,transparent),transparent 70%),
+   radial-gradient(50vw 40vh at 4% 102%,color-mix(in srgb,var(--aura) 18%,transparent),transparent 70%),
+   radial-gradient(40vw 30vh at 40% 55%,rgba(130,90,255,.06),transparent 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:34px 34px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%)}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,a:focus-visible,.modal:focus-visible{outline:2px solid color-mix(in srgb,var(--aura) 80%,#fff);outline-offset:3px}
+::selection{background:color-mix(in srgb,var(--aura) 45%,transparent)}
+.skip{position:absolute;top:-60px;right:12px;background:#fff;color:#000;padding:8px 14px;border-radius:10px;z-index:999}
+.skip:focus{top:10px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.narrow{max-width:820px}
 
-    body {
-      min-height: 100vh;
-      background: #0b0e1a;
-      color: #f0f3fa;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      padding: 1rem;
-      position: relative;
-    }
+/* header */
+.top{position:sticky;top:0;z-index:50;background:rgba(6,7,13,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.brand-mark{font-family:var(--mono);font-weight:600;font-size:1rem;letter-spacing:.12em;padding:5px 11px;border-radius:10px;border:1px solid var(--line2);background:linear-gradient(135deg,color-mix(in srgb,var(--aura) 30%,transparent),transparent)}
+.brand-text{font-size:.82rem;color:var(--muted);letter-spacing:.04em}
+.tabs{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tab{padding:7px 18px;border-radius:999px;font-size:.92rem;color:var(--muted);transition:.2s;font-weight:500;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.active{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
 
-    #constellationCanvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -1;
-      pointer-events: none;
-      background: #0b0e1a;
-    }
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 24px;border-radius:999px;font-weight:600;font-size:.98rem;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s;border:1px solid var(--line2);background:var(--card)}
+.btn:hover:not(:disabled){transform:translateY(-1px);border-color:rgba(255,255,255,.3)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-primary{border-color:transparent;color:#07080f;background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--aura) 55%,#fff));box-shadow:0 10px 36px -10px var(--aura)}
+.btn-primary:hover:not(:disabled){box-shadow:0 14px 44px -8px var(--aura)}
+.btn-lg{padding:14px 32px;font-size:1.05rem}
+.btn.sm{padding:7px 16px;font-size:.85rem}
+.link{color:var(--muted);font-size:.88rem;text-decoration:underline;text-underline-offset:4px}
+.link:hover{color:var(--ink)}
 
-    .glass-panel {
-      background: rgba(20, 28, 50, 0.85);
-      backdrop-filter: blur(14px) saturate(180%);
-      -webkit-backdrop-filter: blur(14px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 48px;
-      padding: 2rem 1.5rem;
-      width: 100%;
-      max-width: 1000px;
-      margin: 2rem auto;
-      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
-    }
+/* views */
+.view{display:none;padding:34px 0 20px}
+.view.active{display:block;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-    h1, h2, h3 {
-      font-weight: 500;
-      color: #eef3ff;
-    }
+/* hero */
+.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:44px;align-items:center;min-height:calc(100vh - 150px)}
+.kicker{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;color:var(--muted);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);text-transform:uppercase}
+.kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal)}
+h1{font-size:clamp(2.4rem,5.6vw,4.4rem);line-height:1.15;font-weight:700;margin:20px 0 18px;letter-spacing:-.01em}
+h1 em{font-style:normal;font-family:var(--mono);background:linear-gradient(135deg,#fff,var(--aura));-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .08em}
+.lead{font-size:1.1rem;color:#c9d0e6;max-width:56ch}
+.lead b{color:#fff;font-weight:600}
+.lead.sm{font-size:.98rem;color:var(--muted);margin-top:10px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
+.stat{padding:10px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-width:96px}
+.stat b{display:block;font-family:var(--mono);font-size:1.25rem;font-weight:600;direction:ltr;text-align:right}
+.stat span{font-size:.78rem;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.mini{margin-top:16px;font-size:.85rem;color:var(--dim)}
+.mini a{color:var(--muted)}
+.hero-vis{padding:20px;border-radius:30px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.vis-title{font-size:.8rem;color:var(--muted);letter-spacing:.06em;margin-bottom:14px;display:flex;justify-content:space-between;gap:8px}
+.vis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vtile{--g:#6c8cff;text-align:right;padding:14px 12px;border-radius:18px;border:1px solid color-mix(in srgb,var(--g) 35%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--g) 20%,transparent),color-mix(in srgb,var(--g) 4%,transparent));transition:.25s;display:flex;flex-direction:column;gap:2px}
+.vtile:hover,.vtile:focus-visible{transform:translateY(-3px);box-shadow:0 14px 34px -14px var(--g)}
+.vtile .vc{font-family:var(--mono);font-weight:600;font-size:1.3rem;letter-spacing:.1em;color:var(--g);direction:ltr;text-align:right}
+.vtile .vn{font-size:.9rem;font-weight:600}
+.vtile .vs{font-size:.68rem;color:var(--muted);line-height:1.4}
 
-    .tabs-nav {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      flex-wrap: wrap;
-      margin-bottom: 2rem;
-    }
-    .tab-btn {
-      background: rgba(30, 35, 60, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 40px;
-      padding: 0.6rem 1.5rem;
-      font-size: 1.2rem;
-      color: #dbe4ff;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .tab-btn.active {
-      background: rgba(80, 100, 150, 0.8);
-      border-color: #a0b6ff;
-      color: white;
-      box-shadow: 0 0 12px #5f7eff;
-    }
-    .tab-content {
-      display: none;
-      animation: fade 0.25s ease;
-    }
-    .tab-content.active {
-      display: block;
-    }
-    @keyframes fade {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+/* sections */
+.sec{padding:70px 20px 10px}
+.sec-h{text-align:center;max-width:680px;margin:0 auto 34px}
+.sec-h.left{text-align:right;margin:0 0 24px}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.2em;color:var(--aura);text-transform:uppercase;direction:ltr;display:inline-block}
+h2{font-size:clamp(1.6rem,3.4vw,2.4rem);line-height:1.3;font-weight:700;margin:8px 0 10px}
+.sec-h p{color:var(--muted)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cmp-card{padding:30px;border-radius:26px;border:1px solid var(--line);background:var(--card)}
+.cmp-card.hl{border-color:color-mix(in srgb,var(--aura) 50%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--aura) 16%,transparent),var(--card))}
+.cmp-n{font-family:var(--mono);font-size:4.2rem;font-weight:600;line-height:1;direction:ltr;text-align:right}
+.cmp-card.hl .cmp-n{color:#fff}
+.cmp-card:not(.hl) .cmp-n{color:var(--dim)}
+.cmp-card h3{font-size:1.15rem;margin:10px 0 6px;direction:ltr;text-align:right}
+.cmp-card p{color:var(--muted);font-size:.95rem}
+.eq{margin-top:14px;display:inline-block;font-family:var(--mono);padding:4px 14px;border-radius:99px;border:1px solid var(--line2);font-size:.95rem;direction:ltr}
+.guide{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gcard{padding:20px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.gcard h3{font-size:.95rem;color:var(--muted);font-weight:500;margin-bottom:12px}
+.trio{display:flex;gap:6px;direction:ltr;margin-bottom:12px}
+.lt{flex:1;text-align:center;padding:8px 0;border-radius:12px;border:1px solid var(--line);font-family:var(--mono);font-weight:600;font-size:1.15rem;color:var(--muted)}
+.lt.mid{color:#07080f;background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--aura) 55%,#fff));border-color:transparent}
+.gcard p{font-size:.86rem;color:var(--muted);line-height:1.65}
+.gcard p b{color:var(--ink)}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.wcard{padding:26px;border-radius:24px;border:1px solid var(--line);background:var(--card)}
+.wcard .wi{font-family:var(--mono);font-size:.78rem;color:var(--aura);letter-spacing:.14em;margin-bottom:10px;direction:ltr;text-align:right}
+.wcard h3{font-size:1.1rem;margin-bottom:6px}
+.wcard p{color:var(--muted);font-size:.93rem}
+.band{margin:40px 0 10px;padding:42px 24px;text-align:center;border-radius:30px;border:1px solid color-mix(in srgb,var(--aura) 40%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--aura) 20%,transparent),rgba(255,255,255,.02))}
+.band h2{margin-top:0}
+.band p{color:var(--muted);margin-bottom:20px}
+.foot{max-width:1180px;margin:50px auto 0;padding:26px 20px 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:var(--dim);font-size:.86rem}
+.foot a{color:var(--muted);text-decoration:none;font-family:var(--mono)}
+.foot a:hover{color:#fff}
 
-    .progress-info {
-      display: flex;
-      justify-content: space-between;
-      font-size: 1.2rem;
-      color: #b0c8ff;
-      margin-bottom: 0.5rem;
-    }
-    .progress-bar-bg {
-      width: 100%;
-      height: 16px;
-      background: rgba(0, 0, 0, 0.5);
-      border-radius: 30px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      margin-bottom: 2rem;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #a5c0ff, #5271ff);
-      border-radius: 30px;
-      transition: width 0.3s ease;
-    }
+/* test */
+.t-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;color:var(--muted);font-size:.98rem}
+.t-head b{color:#fff;font-family:var(--mono);font-weight:600;display:inline-block;direction:ltr}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--aura));transition:width .4s ease}
+.t-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 18px;flex-wrap:wrap}
+.switch{display:inline-flex;align-items:center;gap:10px;font-size:.88rem;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.sw{width:40px;height:22px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.switch input:checked+.sw{background:var(--teal)}
+.switch input:checked+.sw::after{right:21px}
+.switch input:focus-visible+.sw{outline:2px solid #fff;outline-offset:3px}
+.confirm{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:18px;border:1px solid rgba(244,114,182,.45);background:rgba(244,114,182,.08);margin-bottom:16px;font-size:.95rem}
+.confirm div{display:flex;gap:8px}
+.btn-danger{background:#f472b6;color:#1a0510;border-color:transparent}
+.q-card{padding:34px 24px 26px;border-radius:30px;border:1px solid var(--line);background:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.015));box-shadow:0 40px 80px -50px #000}
+.q-num{font-family:var(--mono);font-size:.82rem;letter-spacing:.22em;color:var(--aura);margin-bottom:12px;text-align:center}
+.q-text{font-size:clamp(1.25rem,3vw,1.7rem);line-height:1.75;font-weight:500;text-align:center;margin:0 auto 34px;max-width:36ch;min-height:5.2em;display:flex;align-items:center;justify-content:center}
+.likert{display:flex;justify-content:center;align-items:flex-start;gap:clamp(6px,2vw,18px)}
+.lk-cell{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.lk{--c:#8a93a8;--s:36;--k:1;width:calc(var(--s)*1px*var(--k));height:calc(var(--s)*1px*var(--k));border-radius:50%;border:2.5px solid color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);transition:transform .18s,background .18s,box-shadow .18s;position:relative;flex:none}
+.lk:hover{background:color-mix(in srgb,var(--c) 28%,transparent);transform:scale(1.08)}
+.lk[aria-checked="true"]{background:var(--c);border-color:#fff;transform:scale(1.1);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 30%,transparent),0 8px 28px -4px var(--c)}
+.lk[aria-checked="true"]::after{content:"";position:absolute;inset:0;margin:auto;width:36%;height:20%;border:solid #06070d;border-width:0 0 3px 3px;transform:translateY(-12%) rotate(-45deg)}
+.lk0{--c:#14b8a6;--s:58}.lk1{--c:#2dd4bf;--s:47}.lk2{--c:#7eead9;--s:38}
+.lk3{--c:#8a93a8;--s:32}
+.lk4{--c:#f0abfc;--s:38}.lk5{--c:#e879f9;--s:47}.lk6{--c:#c026d3;--s:58}
+.lk-lab{font-size:.78rem;color:var(--muted);height:1.2em;white-space:nowrap;font-weight:500}
+.lk-lab.agree{color:#5eead4}.lk-lab.dis{color:#f0abfc}
+.lk-state{text-align:center;margin-top:20px;font-size:.9rem;color:var(--muted);min-height:1.6em}
+.lk-state b{color:#fff}
+.nav{display:flex;justify-content:space-between;gap:12px;margin:20px 0 6px}
+.finish{margin-top:16px;text-align:center}
+.fin-ok{color:#5eead4;margin-bottom:12px;font-weight:500}
+.fin-warn{padding:16px 18px;border-radius:20px;border:1px solid rgba(245,192,74,.4);background:rgba(245,192,74,.07);font-size:.95rem;line-height:1.8}
+.fin-warn.soft{border-color:var(--line2);background:var(--card);color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.chip{min-width:44px;padding:6px 12px;border-radius:99px;border:1px solid var(--line2);background:var(--card);font-family:var(--mono);font-size:.9rem;transition:.15s}
+.chip:hover{border-color:var(--aura);background:color-mix(in srgb,var(--aura) 20%,transparent)}
 
-    .question-area {
-      background: rgba(10, 15, 30, 0.6);
-      backdrop-filter: blur(10px);
-      border-radius: 40px;
-      padding: 2rem 1.2rem;
-      margin-bottom: 2rem;
-    }
-    .question-text {
-      font-size: 1.5rem;
-      line-height: 1.7;
-      margin-bottom: 2rem;
-      font-weight: 400;
-    }
+/* patterns */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.search{flex:1;min-width:230px;padding:12px 20px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-family:var(--font);font-size:.98rem}
+.search::placeholder{color:var(--dim)}
+.legend{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.lg-row{padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:8px}
+.lg-name{font-size:.8rem;color:var(--muted)}
+.lg-chips{display:flex;gap:6px}
+.lchip{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:12px;border:1px solid var(--line);transition:.15s;line-height:1.3}
+.lchip b{font-family:var(--mono);font-size:1.05rem;direction:ltr}
+.lchip span{font-size:.7rem;color:var(--muted)}
+.lchip.mid b{color:var(--aura)}
+.lchip:hover{border-color:var(--line2)}
+.lchip[aria-pressed="true"]{background:color-mix(in srgb,var(--aura) 24%,transparent);border-color:var(--aura)}
+.gchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.gchip{--g:#6c8cff;padding:6px 14px;border-radius:99px;border:1px solid color-mix(in srgb,var(--g) 45%,transparent);font-size:.85rem;transition:.15s;display:inline-flex;gap:7px;align-items:center}
+.gchip b{font-family:var(--mono);color:var(--g);direction:ltr}
+.gchip[aria-pressed="true"]{background:color-mix(in srgb,var(--g) 28%,transparent);border-color:var(--g)}
+.count{font-size:.85rem;color:var(--dim);margin:6px 0 14px}
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grp{--g:#6c8cff;padding:16px;border-radius:26px;border:1px solid color-mix(in srgb,var(--g) 30%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--g) 10%,transparent),rgba(255,255,255,.01))}
+.grp-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.grp-code{font-family:var(--mono);font-weight:600;font-size:1.15rem;color:var(--g);letter-spacing:.1em;direction:ltr}
+.grp-name{font-weight:600}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 2px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.18s;min-width:0}
+.cell .cc{font-family:var(--mono);font-weight:600;font-size:.98rem;letter-spacing:.07em;direction:ltr}
+.cell .cn{font-size:.7rem;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.cell:hover,.cell:focus-visible{border-color:var(--g);background:color-mix(in srgb,var(--g) 16%,transparent);transform:translateY(-2px)}
+.cell.off{display:none}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
 
-    .likert-scale {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.3rem;
-      flex-wrap: nowrap;
-      margin: 1rem 0;
-      overflow-x: auto;
-      padding-bottom: 0.5rem;
-    }
-    .likert-option {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
-      cursor: pointer;
-      flex: 1;
-      min-width: 52px;
-    }
-    .likert-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(55, 65, 95, 0.9);
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      transition: all 0.15s ease;
-      cursor: pointer;
-    }
-    .likert-option.selected .likert-circle {
-      background: #4a5da0;
-      border-color: #b6ccff;
-      box-shadow: 0 0 14px #5f7eff;
-      transform: scale(1.05);
-    }
-    .likert-circle:hover {
-      background: rgba(80, 100, 150, 0.9);
-      border-color: #96abff;
-    }
-    .likert-label {
-      font-size: 0.7rem;
-      color: #cddbff;
-      white-space: nowrap;
-    }
-    .likert-end {
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: #d4e2ff;
-      min-width: 50px;
-      text-align: center;
-    }
-    @media (max-width: 700px) {
-      .likert-circle { width: 34px; height: 34px; }
-      .likert-label { font-size: 0.6rem; }
-      .likert-end { font-size: 0.75rem; min-width: 40px; }
-    }
+/* modals */
+.overlay{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 14px 18px;overflow-y:auto;visibility:hidden;opacity:0;transition:opacity .3s ease,visibility .3s;
+  background:radial-gradient(70vw 55vh at 50% 0%,color-mix(in srgb,var(--aura) 38%,transparent),transparent 72%),rgba(4,5,10,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.overlay.show{visibility:visible;opacity:1}
+#patternInfoModal{z-index:300}
+.modal{position:relative;width:100%;max-width:660px;margin:auto;padding:34px 24px 26px;border-radius:32px;border:1px solid color-mix(in srgb,var(--aura) 40%,var(--line));background:linear-gradient(170deg,rgba(22,25,42,.96),rgba(10,11,20,.97));box-shadow:0 40px 90px -30px #000,0 0 80px -30px var(--aura);transform:translateY(24px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.overlay.show .modal{transform:none}
+.x{position:absolute;top:14px;left:14px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--card);font-size:1.3rem;line-height:1;display:grid;place-items:center}
+.x:hover{background:rgba(255,255,255,.12)}
+.m-center{text-align:center}
+.m-kicker{font-size:.8rem;letter-spacing:.14em;color:var(--muted)}
+.m-code{font-family:var(--mono);font-weight:600;font-size:clamp(3rem,13vw,5rem);letter-spacing:.12em;line-height:1.1;margin:8px 0 2px;direction:ltr;background:linear-gradient(135deg,#fff,var(--aura));-webkit-background-clip:text;background-clip:text;color:transparent}
+.m-name{font-size:1.7rem;font-weight:700}
+.m-en{color:var(--muted);font-size:.95rem;direction:ltr}
+.badge{display:inline-flex;gap:8px;align-items:center;margin-top:12px;padding:5px 16px;border-radius:99px;border:1px solid color-mix(in srgb,var(--aura) 55%,transparent);background:color-mix(in srgb,var(--aura) 14%,transparent);font-size:.9rem}
+.badge b{font-family:var(--mono);color:var(--aura);direction:ltr}
+.m-sec{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.m-sec h3{font-size:.84rem;letter-spacing:.06em;color:var(--muted);font-weight:500;margin-bottom:12px}
+.lets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.let{text-align:center;padding:10px 4px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.let b{display:block;font-family:var(--mono);font-size:1.5rem;color:var(--aura);direction:ltr}
+.let span{font-size:.78rem;color:var(--muted)}
+.ax{margin-bottom:16px}
+.ax-top{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:7px;color:var(--muted)}
+.ax-top b{color:#fff;font-family:var(--mono);direction:ltr;display:inline-block}
+.rbar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06);direction:ltr}
+.rbar i{display:block;height:100%;width:0;background:rgba(255,255,255,.15);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.rbar i+i{box-shadow:inset 2px 0 0 #0a0b14}
+.rbar i.dom{background:linear-gradient(90deg,color-mix(in srgb,var(--aura) 70%,#000),var(--aura))}
+.rlab{display:flex;justify-content:space-between;direction:ltr;margin-top:6px;font-family:var(--mono);font-size:.78rem;color:var(--dim)}
+.rlab span.dom{color:#fff;font-weight:600}
+.tr{list-style:none;display:grid;gap:10px}
+.tr li{padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:.93rem;color:#c9d0e6;line-height:1.75}
+.tr li b{display:block;color:#fff;font-size:1rem;margin-bottom:2px;font-weight:600}
+.env{display:grid;gap:10px}
+.env div{padding:14px 16px;border-radius:18px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-size:.92rem;color:#c9d0e6}
+.env div b{display:block;color:var(--aura);font-size:.82rem;margin-bottom:3px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.acts .btn{width:100%}
+.acts .wide{grid-column:1/-1}
+.prev-wrap{margin-top:16px;text-align:center}
+.prev-wrap img{max-width:min(260px,70%);border-radius:18px;border:1px solid var(--line2);box-shadow:0 20px 50px -20px #000}
+.prev-wrap p{font-size:.82rem;color:var(--muted);margin-top:8px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,30px);padding:11px 22px;border-radius:99px;background:#fff;color:#07080f;font-weight:600;font-size:.92rem;opacity:0;pointer-events:none;transition:.3s;z-index:500;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
-    .nav-buttons {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      margin: 2rem 0 1rem;
-    }
-    .nav-btn, .primary-btn {
-      background: rgba(30, 35, 60, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 40px;
-      padding: 0.8rem 2rem;
-      font-size: 1.2rem;
-      cursor: pointer;
-      transition: 0.2s;
-      color: #f0f3fa;
-    }
-    .nav-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    .primary-btn {
-      background: linear-gradient(145deg, #304070, #1f2a50);
-      border-color: #7f9fff;
-      font-size: 1.4rem;
-      font-weight: 500;
-      width: 100%;
-    }
-    .primary-btn:hover {
-      background: #3f5190;
-      box-shadow: 0 0 20px #6080ff;
-    }
-
-    .patterns-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      align-items: center;
-      margin-top: 20px;
-    }
-    .cluster-row {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-    .cluster {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(60px, 85px));
-      gap: 6px;
-      background: rgba(0, 0, 0, 0.4);
-      padding: 8px;
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(5px);
-    }
-    .pattern-cell {
-      background: rgba(55, 65, 95, 0.8);
-      border-radius: 18px;
-      padding: 10px 4px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: #eef3ff;
-      text-align: center;
-      border: 1px solid rgba(255,255,240,0.15);
-      transition: 0.1s;
-      cursor: pointer;
-      word-break: keep-all;
-    }
-    .pattern-cell:hover {
-      background: rgba(90, 110, 150, 0.9);
-      transform: scale(1.02);
-    }
-    @media (max-width: 680px) {
-      .cluster { grid-template-columns: repeat(3, minmax(48px, 65px)); }
-      .pattern-cell { font-size: 0.65rem; padding: 6px 2px; }
-    }
-
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.7);
-      backdrop-filter: blur(20px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      visibility: hidden;
-      opacity: 0;
-      transition: 0.2s;
-    }
-    .modal-overlay.show {
-      visibility: visible;
-      opacity: 1;
-    }
-    .modal-content {
-      background: rgba(20, 28, 48, 0.95);
-      backdrop-filter: blur(25px);
-      border-radius: 70px;
-      padding: 2rem;
-      max-width: 500px;
-      width: 90%;
-      border: 1px solid rgba(255,255,255,0.3);
-      text-align: center;
-      max-height: 85vh;
-      overflow-y: auto;
-    }
-    .modal-content h2 {
-      margin-bottom: 1rem;
-    }
-    .modal-content p, .modal-content div {
-      text-align: center;
-    }
-    .code-display {
-      font-size: 2.8rem;
-      letter-spacing: 5px;
-      background: rgba(0,0,0,0.5);
-      border-radius: 50px;
-      padding: 0.5rem;
-      margin: 1rem 0;
-      direction: ltr;
-      text-align: center;
-    }
-    .close-modal {
-      background: rgba(255,255,255,0.15);
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 40px;
-      padding: 0.6rem 1.5rem;
-      margin: 0.5rem;
-      cursor: pointer;
-      color: white;
-    }
-    .footer {
-      margin-top: 2rem;
-      color: #9aabdd;
-      font-size: 1rem;
-    }
-    .detail-section {
-      margin: 1rem 0;
-      padding: 0.5rem;
-      background: rgba(0,0,0,0.3);
-      border-radius: 30px;
-    }
-    .detail-title {
-      font-weight: bold;
-      color: #b6ccff;
-      margin-bottom: 0.5rem;
-    }
-  </style>
+/* responsive */
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr;gap:30px;min-height:0}
+  .guide{grid-template-columns:repeat(2,1fr)}
+  .grid9{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:680px){
+  .brand-text{display:none}
+  .tab{padding:7px 13px;font-size:.86rem}
+  .why,.cmp{grid-template-columns:1fr}
+  .grid9{grid-template-columns:1fr}
+  .legend{grid-template-columns:1fr}
+  .guide{grid-template-columns:1fr}
+  .lk{--k:.72}
+  .lk-lab{font-size:.68rem}
+  .lets{grid-template-columns:repeat(2,1fr)}
+  .acts{grid-template-columns:1fr}
+  .q-card{padding:26px 14px 22px}
+  .vtile{padding:11px 9px}
+  .vtile .vs{display:none}
+  .view{padding-top:22px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-  <canvas id="constellationCanvas"></canvas>
-
-  <div class="glass-panel">
-    <div class="tabs-nav">
-      <button class="tab-btn active" data-tab="home">الرئيسية</button>
-      <button class="tab-btn" data-tab="test">الاختبار</button>
-      <button class="tab-btn" data-tab="patterns">جدول الأنماط</button>
-    </div>
-
-    <div id="homeTab" class="tab-content active">
-      <h2>نظام RTI للشخصيات</h2>
-      <p style="font-size:1.3rem; line-height:1.8; margin:1rem 0;">
-        نظام RTI هو نظام لتقييم الشخصية يعتمد على أربعة محاور رئيسية، لكنه يختلف عن الأنظمة التقليدية بإضافة حالة وسطى (متوازنة) لكل محور. فينتج عن ذلك 3 أقطاب لكل محور، أي 81 نمطاً فريداً. هذا يسمح بتصنيف أكثر دقة يعكس التوازن الطبيعي في الإنسان، بدلاً من حصره في قطبين فقط.
-        <br><br>
-        الاختبار يتكون من 60 سؤالاً، ولا توجد إجابات صحيحة أو خاطئة، فقط اختر ما يعبر عنك بصدق.
-      </p>
-      <button class="primary-btn" id="startTestBtn">ابدأ الاختبار</button>
-    </div>
-
-    <div id="testTab" class="tab-content">
-      <div class="progress-info">
-        <span id="current-q-display">1</span>
-        <span>/ 60</span>
-      </div>
-      <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="question-area">
-        <div class="question-text" id="questionText">جاري التحميل...</div>
-        <div id="likertContainer" class="likert-scale"></div>
-      </div>
-      <div class="nav-buttons">
-        <button class="nav-btn" id="prevBtn" disabled>◀ السابق</button>
-        <button class="nav-btn" id="nextBtn">التالي ▶</button>
-      </div>
-      <button class="primary-btn" id="showResultBtn" style="display: none;">عرض نتيجتي</button>
-    </div>
-
-    <div id="patternsTab" class="tab-content">
-      <h3>جدول الأنماط (81 نمطاً)</h3>
-      <div id="patternsGridContainer" class="patterns-grid"></div>
-      <p class="footer" style="margin-top:20px;">اضغط على أي نمط لرؤية التفاصيل</p>
-    </div>
+<a class="skip" href="#main">تخطي إلى المحتوى</a>
+<header class="top">
+  <div class="top-in">
+    <button class="brand" data-go="home" aria-label="الصفحة الرئيسية"><span class="brand-mark">RTI</span><span class="brand-text" dir="ltr">Rama's Type Indicator</span></button>
+    <nav class="tabs" aria-label="التنقل الرئيسي">
+      <button class="tab active" data-go="home">الرئيسية</button>
+      <button class="tab" data-go="test">الاختبار</button>
+      <button class="tab" data-go="patterns">جدول الأنماط</button>
+    </nav>
   </div>
+</header>
 
-  <div class="footer">· جميع الحقوق محفوظة</div>
-
-  <div class="modal-overlay" id="resultModal">
-    <div class="modal-content">
-      <h2>نتيجة RTI</h2>
-      <div class="code-display" id="resultCode">----</div>
-      <p id="resultDesc">نمطك الفريد حسب المحاور المتوازنة</p>
-      <button class="close-modal" id="closeResultBtn">إغلاق</button>
+<main id="main">
+  <section id="view-home" class="view active" aria-label="الرئيسية">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <div class="kicker" dir="ltr"><span class="dot"></span>Rama's Type Indicator · RTI</div>
+        <h1>لسنا <em>16</em> نمطاً.<br>نحن <em>81</em>.</h1>
+        <p class="lead">نظام <b dir="ltr">Rama's Type Indicator (RTI)</b> يقيس الشخصية عبر أربعة محاور رئيسية، لكنه يضيف لكل محور <b>قطباً ثالثاً متوازناً</b> يعكس التوازن الطبيعي في الإنسان بدل حصره في قطبين فقط. فتحصل على <b>81 نمطاً</b> بدلاً من 16 نمطاً في <span dir="ltr">MBTI</span>.</p>
+        <p class="lead sm">الاختبار 60 سؤالاً، ولا توجد إجابات صحيحة أو خاطئة، فقط اختر ما يعبر عنك بصدق.</p>
+        <div class="stats">
+          <div class="stat"><b>60</b><span>سؤالاً</span></div>
+          <div class="stat"><b>5–8</b><span>دقائق تقريباً</span></div>
+          <div class="stat"><b>4</b><span>محاور</span></div>
+          <div class="stat"><b>81</b><span>نمطاً فريداً</span></div>
+        </div>
+        <div class="cta">
+          <button class="btn btn-primary btn-lg" id="startTestBtn">ابدأ الاختبار</button>
+          <button class="btn btn-lg" data-go="patterns">استكشف الأنماط الـ81</button>
+        </div>
+        <p class="mini">شاركنا نتيجتك على تيك توك <a href="https://www.tiktok.com/@rti_140" target="_blank" rel="noopener" dir="ltr">@rti_140</a></p>
+      </div>
+      <div class="hero-vis">
+        <div class="vis-title"><span>المجموعات التسع</span><span>اضغط لاستكشاف مجموعة</span></div>
+        <div class="vis-grid" id="heroGroups"></div>
+      </div>
     </div>
-  </div>
 
-  <div class="modal-overlay" id="patternInfoModal">
-    <div class="modal-content" id="patternInfoContent">
-      <!-- سيتم ملؤها ديناميكياً -->
+    <div class="wrap sec" id="compare">
+      <div class="sec-h"><span class="eyebrow">The Idea</span><h2>ما الفرق بين RTI و<span dir="ltr">MBTI</span>؟</h2><p>في الأنظمة التقليدية عليك أن تختار طرفاً من كل محور. أما في RTI فلك أن تقف في المنتصف أيضاً، وهذا ما يجعل الوصف أدق وأصدق.</p></div>
+      <div class="cmp">
+        <div class="cmp-card"><div class="cmp-n">16</div><h3>MBTI</h3><p>4 محاور × قطبان لكل محور = 16 نمطاً. كل محور إما هذا أو ذاك، ولا مكان للوسط.</p><div class="eq">2<sup>4</sup> = 16</div></div>
+        <div class="cmp-card hl"><div class="cmp-n">81</div><h3>RTI</h3><p>4 محاور × ثلاثة أقطاب لكل محور (بإضافة القطب المتوازن) = 81 نمطاً تصف التوازن الحقيقي في شخصيتك.</p><div class="eq">3<sup>4</sup> = 81</div></div>
+      </div>
     </div>
+
+    <div class="wrap sec" id="guide">
+      <div class="sec-h"><span class="eyebrow">The Balanced Letters</span><h2>دليل الأحرف الوسطى المتوازنة</h2><p>لكل محور ثلاثة أحرف: قطبان وحرف أوسط يمثل التوازن بينهما. الأحرف الوسطى هي <b dir="ltr">C · G · W · D</b>.</p></div>
+      <div class="guide">
+        <div class="gcard"><h3>محور الطاقة</h3><div class="trio"><span class="lt">I</span><span class="lt mid">C</span><span class="lt">E</span></div><p><b>C — متوازن:</b> تستمتع بالناس وتحتاج خلوتك بالقدر نفسه، وطاقتك تتشكل حسب الموقف.</p></div>
+        <div class="gcard"><h3>محور الإدراك</h3><div class="trio"><span class="lt">N</span><span class="lt mid">G</span><span class="lt">S</span></div><p><b>G — جامع:</b> تجمع بين الحدس والواقعية، فترى الصورة الكبيرة والتفاصيل معاً.</p></div>
+        <div class="gcard"><h3>محور القرار</h3><div class="trio"><span class="lt">F</span><span class="lt mid">W</span><span class="lt">T</span></div><p><b>W — حكيم:</b> توازن بين المنطق والمشاعر عند اتخاذ القرار، فلا يطغى أحدهما.</p></div>
+        <div class="gcard"><h3>محور الأسلوب</h3><div class="trio"><span class="lt">P</span><span class="lt mid">D</span><span class="lt">J</span></div><p><b>D — ديناميكي:</b> تنظم ما يلزم وتترك مساحة للمرونة، بين التخطيط والعفوية.</p></div>
+      </div>
+    </div>
+
+    <div class="wrap sec" id="why">
+      <div class="sec-h"><span class="eyebrow">Why RTI</span><h2>لماذا RTI؟</h2></div>
+      <div class="why">
+        <div class="wcard"><div class="wi">01 · PRECISION</div><h3>دقة أعلى</h3><p>القطب المتوازن يعكس من يجمع بين الطرفين، فلا تُحشر في قالب لا يشبهك.</p></div>
+        <div class="wcard"><div class="wi">02 · DEPTH</div><h3>81 وصفاً مفصلاً</h3><p>لكل نمط لقب وثلاث صفات رئيسية وبيئة عملية ودراسية تناسبه.</p></div>
+        <div class="wcard"><div class="wi">03 · SHARE</div><h3>جاهز للمشاركة</h3><p>بطاقة نتيجة أنيقة بقياس الستوري، تحفظها كصورة وتشاركها على تيك توك.</p></div>
+      </div>
+      <div class="band">
+        <h2>جاهز تعرف نمطك؟</h2>
+        <p>ستون سؤالاً، وخمس إلى ثماني دقائق فقط تفصلك عن نتيجتك.</p>
+        <button class="btn btn-primary btn-lg" data-go="test" id="bandBtn">ابدأ الآن</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-test" class="view" aria-label="الاختبار">
+    <div class="wrap narrow">
+      <div class="t-head">
+        <div aria-live="polite">السؤال <b id="qNow">1</b> من <b>60</b></div>
+        <div><b id="pct">0%</b> مُنجز</div>
+      </div>
+      <div class="bar" id="bar" role="progressbar" aria-label="نسبة الإجابات" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i></div>
+      <div class="t-tools">
+        <label class="switch"><input type="checkbox" id="autoToggle" checked><span class="sw"></span>الانتقال التلقائي بعد الإجابة</label>
+        <button class="link" id="resetBtn">إعادة الاختبار</button>
+      </div>
+      <div class="confirm" id="resetConfirm" role="alertdialog" aria-label="تأكيد إعادة الاختبار" hidden>
+        <span>سيتم مسح كل إجاباتك والبدء من جديد. هل أنت متأكد؟</span>
+        <div><button class="btn sm btn-danger" id="resetYes">نعم، ابدأ من جديد</button><button class="btn sm" id="resetNo">تراجع</button></div>
+      </div>
+      <article class="q-card">
+        <div class="q-num" id="qNum" dir="ltr">Q01</div>
+        <h2 class="q-text" id="questionText"></h2>
+        <div class="likert" id="likert" role="radiogroup" aria-labelledby="questionText"></div>
+        <div class="lk-state" id="lkState" aria-live="polite"></div>
+      </article>
+      <div class="nav">
+        <button class="btn" id="prevBtn">→ السابق</button>
+        <button class="btn" id="nextBtn">التالي ←</button>
+      </div>
+      <div class="finish" id="finish"></div>
+    </div>
+  </section>
+
+  <section id="view-patterns" class="view" aria-label="جدول الأنماط">
+    <div class="wrap">
+      <div class="sec-h left"><span class="eyebrow">The 81 Types</span><h2>جدول الأنماط الـ81</h2><p>اضغط على أي نمط لرؤية بطاقته الكاملة. استخدم البحث أو اضغط على الأحرف والمجموعات للتصفية.</p></div>
+      <div class="tools">
+        <input class="search" id="searchInput" type="search" placeholder="ابحث بالرمز أو اللقب… (مثال: INTJ أو المهندس)" aria-label="بحث في الأنماط" autocomplete="off">
+        <button class="btn sm" id="clearFilters">مسح الفلاتر</button>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="gchips" id="groupChips" role="group" aria-label="تصفية حسب المجموعة"></div>
+      <div class="count" id="countInfo" aria-live="polite"></div>
+      <div class="grid9" id="patternsGrid"></div>
+      <p class="empty" id="emptyMsg" hidden>لا توجد أنماط مطابقة. جرّب تعديل البحث أو مسح الفلاتر.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>الصف الأول الثانوي - شعبة 1 · جميع الحقوق محفوظة</span>
+  <a href="https://www.tiktok.com/@rti_140" target="_blank" rel="noopener" dir="ltr">TikTok @rti_140</a>
+</footer>
+
+<div class="overlay" id="resultModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="نتيجة RTI" tabindex="-1">
+    <button class="x" data-close aria-label="إغلاق">×</button>
+    <div id="resultBody"></div>
   </div>
+</div>
+<div class="overlay" id="patternInfoModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="تفاصيل النمط" tabindex="-1" id="patternInfoContent">
+    <button class="x" data-close aria-label="إغلاق">×</button>
+    <div id="patternBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="text-align:center;padding:40px">يتطلب هذا الموقع تفعيل JavaScript.</p></noscript>
+<script>
+const QUESTIONS=[["IE","I","بعد يوم دراسي أو عمل طويل ومليء بالتفاعلات، أول ما تحتاجه هو الانعزال التام لشحن طاقتك."],["IE","E","تجد متعة حقيقية في بدء محادثات مع أشخاص لا تعرفهم في المناسبات الاجتماعية."],["IE","E","تفضل العمل ضمن مجموعة تناقش الأفكار بصوت عالٍ بدلاً من العمل بمفردك."],["IE","I","تشعر بالاستنزاف السريع إذا اضطررت للتحدث والمجاملة لأكثر من ساعتين متواصلة."],["IE","I","الصمت الممتد بينك وبين صديقك أثناء جلوسكما لا يشعرك بأي إحراج أو حاجة لكسره."],["IE","E","تفكر وتستوعب المعلومات بشكل أفضل عندما تتحدث بها وتناقشها مع غيرك."],["IE","I","دائرتك الاجتماعية ضيقة ومختارة بعناية، وتكتفي بعدد قليل من الأصدقاء المقربين."],["IE","E","البقاء في المنزل دون خطط طوال عطلة نهاية الأسبوع يجعلك تشعر بالملل وانخفاض الطاقة."],["IE","I","قبل أن تتحدث في موضوع مهم، تحتاج لترتيب أفكارك داخلياً بدلاً من الارتجال."],["IE","E","تستمتع بكونك محط الأنظار وتستطيع بسهولة لفت انتباه من حولك في الجلسات."],["IE","I","عندما تواجه مشكلة معقدة، الانعزال هو خطوتك الأولى لمحاولة إيجاد حل."],["IE","E","تشعر بأن طاقتك تتجدد وتزداد حماسك كلما زاد عدد الأشخاص من حولك."],["IE","I","تكتفي غالباً بالمراقبة والاستماع في التجمعات، ونادراً ما تبادر باستلام زمام الحديث."],["IE","E","التعرف على شخصيات جديدة وعقليات مختلفة يومياً هو شيء يثير اهتمامك بشدة."],["IE","I","هاتفك غالباً على الوضع الصامت، وتفضل إرسال الرسائل النصية على إجراء المكالمات الصوتية."],["NS","N","عندما تتعلم شيئاً جديداً، تهتم بفهم 'الفكرة العامة' والهدف أولاً قبل الدخول في الخطوات."],["NS","S","تثق بالحقائق الملموسة والأدلة الواضحة أكثر بكثير من الإلهام أو 'الإحساس الداخلي'."],["NS","N","تجد نفسك تسرح كثيراً في خيالات وتتأمل في سيناريوهات مستقبلية قد لا تحدث أبداً."],["NS","S","تفضل النقاشات التي تدور حول أحداث واقعية وتجارب يومية بدلاً من الفلسفة والنظريات."],["NS","N","تستمتع بربط الأفكار المتباعدة واكتشاف الأنماط والمعاني الخفية بين الأشياء."],["NS","S","لديك ذاكرة قوية للتفاصيل الدقيقة في المواقف (مثل الألوان، الأرقام، والكلمات التي قيلت)."],["NS","N","تشعر بالملل الشديد من المهام الروتينية التي لا تتطلب ابتكاراً أو خيالاً جديداً."],["NS","S","تفضل اتباع تعليمات واضحة ومجربة مسبقاً خطوة بخطوة بدلاً من ابتكار طريقتك الخاصة."],["NS","N","عندما تشاهد فيلماً أو تقرأ قصة، تحاول دائماً التنبؤ بالنهاية وتحليل الرموز الخفية."],["NS","S","تميل لأخذ كلام الناس بمعناه الحرفي والمباشر، وتتجنب المبالغة في قراءة ما بين السطور."],["NS","N","غالباً ما تتدفق عليك الأفكار المبتكرة في أوقات غريبة أو عندما لا تكون مركزاً عليها."],["NS","S","تلاحظ فوراً التغييرات البسيطة في محيطك، مثل تغيير ترتيب الأثاث أو قصة شعر شخص ما."],["NS","N","تركيزك ينصب غالباً على 'ما يمكن أن يحدث' مستقبلاً، بدلاً من 'ما يحدث الآن' في الواقع."],["NS","S","في المشاريع المدرسية، تفضل استلام الجانب العملي والتنفيذي بدلاً من العصف الذهني."],["NS","N","تميل لاستخدام الكثير من التشبيهات والمجازات لتبسيط أفكارك للآخرين."],["TF","T","عند اتخاذ قرار صعب، تعتمد على المنطق والتحليل المجرد حتى لو أزعج ذلك بعض الأشخاص."],["TF","F","الحفاظ على الانسجام والسلام بين أفراد المجموعة أهم لديك من إثبات من هو الشخص المُحق."],["TF","T","في النقاشات، تفضل إثبات وجهة نظرك بالأدلة والبراهين، وتستمتع بالجدال الفكري."],["TF","F","تتأثر سريعاً بمزاج من حولك، وتستشعر مشاعرهم حتى لو لم يعبروا عنها بوضوح."],["TF","T","تعتقد أن قول الحقيقة المجردة دائماً أفضل وأهم من المجاملة لتطييب خواطر الناس."],["TF","F","أحياناً تأخذ الانتقاد الموجه لعملك بشكل شخصي، ويؤثر على مشاعرك تجاه من انتقدك."],["TF","T","يسهل عليك فصل عواطفك الشخصية عن الموقف عندما تضطر للحكم على شخص أخطأ."],["TF","F","عندما يمر صديقك بأزمة، تقدم له المواساة والدعم النفسي أولاً قبل اقتراح الحلول."],["TF","T","تقتنع بالكلام المبني على إحصائيات وحقائق أكثر بكثير من الكلام المبني على القيم الإنسانية."],["TF","F","تفكر طويلاً في تأثير قراراتك على مشاعر الآخرين وتحاول دائماً تقليل الأضرار العاطفية."],["TF","T","تزعجك وتستفزك القرارات التي تُتخذ بناءً على العاطفة فقط، وتراها غير عقلانية."],["TF","F","غالباً ما يلجأ إليك الأصدقاء للحصول على الدعم النفسي والشكوى براحة."],["TF","T","تفضل العدل الصارم والمساواة في تطبيق القوانين، وترفض إعطاء استثناءات لأسباب شخصية."],["TF","F","تجد نفسك مستعداً للتضحية ببعض رغباتك الخاصة من أجل إسعاد شخص تحبه وتقدره."],["TF","T","ترى أن الكفاءة وجودة الإنجاز أهم من بناء علاقات ودية وشخصية في بيئة العمل أو الدراسة."],["PJ","J","تشعر براحة نفسية أكبر عندما يكون يومك مخططاً له مسبقاً وتعرف ماذا ستفعل بالتحديد."],["PJ","P","تحب ترك خياراتك مفتوحة، وتفضل المرونة وتغيير خططك في اللحظة الأخيرة."],["PJ","J","لديك قائمة مهام تلتزم بها، وتجد متعة كبيرة في شطب ما أنجزته."],["PJ","P","تنجز مهامك الدراسية ومشاريعك بشكل أفضل وأسرع عندما يقترب الموعد النهائي (تحت الضغط)."],["PJ","J","تشعر بالتوتر والانزعاج الداخلي إذا تأخرت عن موعد محدد ولو لدقائق معدودة."],["PJ","P","مكتبك، غرفتك، أو ملفاتك تميل للعشوائية، وتجد راحتك في هذه 'الفوضى المنظمة'."],["PJ","J","تفضل إنهاء جميع التزاماتك ومسؤولياتك تماماً قبل البدء في الاستمتاع بوقت فراغك."],["PJ","P","لا تمانع في بدء عدة مشاريع أو هوايات في نفس الوقت، حتى لو لم تكمل بعضها."],["PJ","J","تلتزم بالخطط والخطوات وتفضل معرفة ما هو مطلوب منك بدقة لتنفيذه بلا مفاجآت."],["PJ","P","الروتين اليومي المتكرر والصارم يجعلك تشعر بالاختناق، وتحتاج دائماً لكسر الملل."],["PJ","J","ترتب حقيبة سفرك وأغراضك قبل الرحلة بأيام، وتتأكد من عدم نسيان أي تفصيل صغير."],["PJ","P","تتخذ قراراتك اليومية (مثل أين تذهب أو ماذا تأكل) بناءً على مزاجك في تلك اللحظة فقط."],["PJ","J","تعتقد أن الانضباط والالتزام بجدول زمني هو السر الحقيقي وراء أي نجاح."],["PJ","P","قدرتك على التكيف مع المفاجآت والأحداث السريعة أفضل بكثير من قدرتك على التخطيط المستقبلي."],["PJ","J","تفضل الوصول لأهدافك بخطوات مدروسة وثابتة، وتتجنب الارتجال في الأمور المهمة."]];
+const PATTERNS={"INTJ":["المهندس","The Architect",["استباقي صامت – يرى الفجوات قبل أن تتسع، ويبني الجسور قبل أن يحتاجها أحد.","مستغنٍ بذاته – لا يحتاج إلى مصادقة خارجية لخطته، يكفيه تماسكها المنطقي.","حاد الإحباط – ينفد صبره بسرعة ممن لا يستوعبون ما يراه واضحاً كالشمس."],"عملياً: بيئات هادئة تسمح بالتفكير العميق، مهام معقدة تتطلب تخطيطاً استراتيجياً، يبرز في القطاعات العلمية والهندسية والإدارية العليا. دراسياً: يتفوق في الهندسة المعمارية، الفيزياء، الرياضيات، الفلسفة، علوم الحاسوب."],"INTD":["المبرهن","The Prover",["مرن بلا تخلٍّ – يغير الأدوات لا الأهداف، ويلف الطريق لا يغير الوجهة.","هادئ البرهان – لا يجادل، بل يقدم الأدلة بهدوء، ويرى أن النتائج كافية للإقناع.","متزن في الصدمات – عندما تتعطل الخطة، لا ينهار، بل يعيد حساباته بصمت ويبدأ من حيث توقف."],"عملياً: بيئات سريعة التغيير، شركات ناشئة، إدارة مشاريع متغيرة، مجالات تتطلب تحديثاً مستمراً. دراسياً: الهندسة التطبيقية، إدارة الأعمال، الاقتصاد، العلوم التجريبية."],"INTP":["المنطقي","The Logician",["مفكك البنى – لا يرى الشيء ككتلة، بل يفركه إلى مكوناته المنطقية الأولية.","متسامح مع التناقض – يستطيع حمل فكرتين متضادتين دون ارتباك، منتظراً اكتمال الصورة.","سئم الروتين بسرعة – يمل من التكرار أسرع مما يمل غيره، ويحتاج إلى تحدٍ فكري دائم."],"عملياً: بيئة بحثية حرة، مراكز بحث، جامعات، مختبرات ابتكار. دراسياً: الفلسفة، الرياضيات، الفيزياء النظرية، علوم الحاسوب (النظرية)، اللغويات."],"INWJ":["السديد","The Sound",["سديد الرأي قليل الخطأ – أحكامه أشبه بالمعادلات الرياضية، نادراً ما تخونه حدسه وحكمته.","ثقيل الصمت عميق الحضور – لا يتحدث كثيراً، لكن كلماته تبقى في الذاكرة طويلاً.","يتحمل مسؤولية قراراته – لا يلقي باللوم على الظروف، يرى أن كل اختيار كان نتيجة رؤيته الكاملة."],"عملياً: تخطيط استراتيجي، استشارات إدارية، مجالات أكاديمية. دراسياً: الفلسفة، علم النفس، الإدارة الاستراتيجية، الدراسات الإنسانية."],"INWD":["الوقور","The Dignified",["وقور بلا تكلف – يحترمه الناس لأنه لا يطلب الاحترام، بل يستحقه بهدوئه وعدله.","يملك خطة ب وأخرى وج – يخطط للمستقبل لكنه لا يتعلق بسيناريو واحد، فيتأقلم بسرعة.","لا يخسر بوصلته في العاصفة – مهما تغيرت الظروف، يعرف من هو وأين يريد أن يصل."],"عملياً: إدارة مشاريع معقدة، بيئات غير مستقرة تتطلب تفكيراً حكيماً وتكيفاً سريعاً. دراسياً: إدارة الأزمات، العلاقات الدولية، الدراسات المستقبلية، الإدارة العامة."],"INWP":["المتأمل","The Contemplative",["يتأمل الأشياء حتى تبوح بأسرارها – يغوص في الأفكار طويلاً، ويخرج بجوهر لم يره غيره.","لا يحب أن يُستعجل – يحتاج إلى وقت ليتخمر في ذهنه الفكرة، والضغط يفسد إنتاجه.","يتقبل الضياع كجزء من الرحلة – لا يخاف من أن يضل الطريق، فكل درب يعلمه شيئاً."],"عملياً: عمل إبداعي وبحثي لا يتطلب التزاماً يومياً صارماً (كتابة، بحث أكاديمي، استشارات مستقلة). دراسياً: الفلسفة، الفنون، الأدب، الدراسات التأملية."],"INFJ":["الملهم","The Inspirer",["يلهم من حوله دون أن يقصد – حضوره وحده يغير الناس، كأنه مرآة ترى أفضل ما فيهم.","يرى ما لا يراه الآخرون في الأشخاص – يكتشف المواهب الخفية والقدرات الكامنة التي لا يراها صاحبها.","يحمل أماني العالم على كتفيه – يشعر بمسؤولية تجاه الإنسانية، وقد يرهق نفسه سعياً لإصلاح ما لا يستطيع إصلاحه."],"عملياً: عمل يساعد فيه الآخرين ويحقق قيمه، بيئة داعمة ذات رسالة إنسانية. دراسياً: علم النفس، الفلسفة، الأدب، الخدمة الاجتماعية، الإرشاد النفسي."],"INFD":["المكافح","The Striver",["يكافح ولا يستسلم – يواجه الصعاب بهدوء، ويعيد المحاولة من زاوية مختلفة إن لزم.","يجمع بين الحلم والواقعية – يحلم بعالم أفضل، لكنه يعرف أن الطريق يحتاج إلى خطوات عملية.","يراعي مشاعر الآخرين دون أن يضيع نفسه – يتعاطف لكنه يحافظ على حدوده، وهو نادر."],"عملياً: مجالات المساعدة الإنسانية المرنة (الإغاثة، العمل الاجتماعي الميداني، الاستشارات الأسرية). دراسياً: العمل الإنساني الميداني، إدارة الأزمات، الإرشاد النفسي التطبيقي."],"INFP":["الحالم","The Dreamer",["يحلم بعالم أكثر جمالاً – يعيش في داخله عالماً مثالياً، وقد يصطدم بالواقع القاسي.","مخلص لقيمه لدرجة التعصب أحياناً – لا يتنازل عن مبادئه، حتى لو كلفه ذلك خسائر.","يتجنب الصراع ويتألم من النقد – حساس جداً، وقد ينسحب بدلاً من أن يواجه."],"عملياً: عمل إبداعي يعبر عن القيم، بيئة داعمة غير تنافسية. دراسياً: الفنون، الأدب، الموسيقى، التصميم، الفلسفة، العلوم الإنسانية."],"CNTJ":["الاستراتيجي","The Strategist",["ثنائي الحضور – يستطيع الغوص في العزلة للتخطيط، ثم الظهور كقائد كاريزمي بسلاسة.","واضح لا يبهر – يرى البعد الثالث في المشكلات، لكنه يشرحه ببساطة للفريق.","لا يُستفز بسهولة – هادئ الأعصاب لأنه كان متوقعاً لكل الاحتمالات."],"عملياً: مناصب قيادية عليا، تخطيط استراتيجي، إدارة شركات، استشارات. دراسياً: إدارة الأعمال، الاقتصاد، العلوم السياسية، الهندسة الإدارية."],"CNTD":["المُصحح","The Corrector",["يصوب دون أن يهدم – يعدل الأخطاء بلطف، كطبيب يعيد تثبيت عظم دون أن يشعر المريض بالألم.","يحمل خريطة وبوصلة – يخطط بالتفصيل، لكنه لا يتردد في الالتفاف إذا سد الطريق.","سريع الكشف – يرى مواضع الخلل في أي نظام بمجرد مراقبته لفترة قصيرة."],"عملياً: بيئات سريعة التغيير، إدارة مشاريع معقدة، شركات استشارية. دراسياً: إدارة المشاريع، الهندسة، تقنية المعلومات."],"CNTP":["المنسق","The Coordinator",["جسر بين العوالم – يترجم أفكار الحدسيين إلى لغة الواقعيين، ويقدم عمق المفكرين بشكل مبسط.","فضولي منفتح – يسبح في بحر الأفكار، لكنه يعود إلى الشاطئ ليشارك ما وجد.","يتوه بجمالية – قد يضيع بين فكرة وأخرى، لكن عودته دائماً بتحفة فكرية."],"عملياً: عمل جماعي في جلسات العصف الذهني، فرق البحث والتطوير، تنسيق بين الأقسام. دراسياً: إدارة الابتكار، التسويق، الإعلام، التصميم."],"CNWJ":["الرزين","The Composed",["لا يستفز ولا يفاجأ – يتوقع تقلبات الحياة، فيبقى هادئاً حتى في اللحظات الصعبة.","رزين كالشيخ وحاضر كالرفيق – يلهم الثقة لأنه يجمع بين الحكمة والدفء.","يخطط للحياة ولا يعيشها عشوائياً – لا يترك أموره للصدفة، لكنه لا يفرض خطته على الآخرين."],"عملياً: قيادة فرق عمل، تطوير استراتيجيات، أدوار استشارية. دراسياً: إدارة الأعمال، القيادة، علم النفس التنظيمي، الدراسات الاستراتيجية."],"CNWD":["المُنصف","The Equitable",["يرى أكثر من وجه لكل حقيقة – يستمع للجميع، ويعرف أن كل طرف عنده جزء من الصواب.","يحكم بالعدل لا بالهوى – لا يميل لصديق على حساب غريب، ولا لقريب على حساب بعيد.","يغير موقفه إن ظهر له دليل أقوى – لا يتعصب لرأيه، ويتقبل التصحيح بسهولة."],"عملياً: قيادة في بيئات متغيرة ومعقدة (إدارة أزمات، استشارات دولية، فرق متعددة الثقافات). دراسياً: القانون الدولي، العلاقات الدولية، الوساطة وحل النزاعات، الإدارة العامة."],"CNWP":["الساكن","The Tranquil",["ساكن كالبحيرة في يوم لا ريح فيه – هدوءه ينعكس على من حوله، فيشعرون بالطمأنينة بقربه.","يتقبل الحياة كما تأتي – لا يقاوم التغيير، بل يسبح مع التيار بهدوء وثقة.","يملك نافذة مفتوحة على كل الاحتمالات – لا يغلق باباً قبل أن يدخل منه آخر، فيبقى مرناً."],"عملياً: مجالات إبداعية تتطلب تفاعلاً بشرياً معتدلاً (إعلام، كتابة، استشارات حرة). دراسياً: الصحافة، الإعلام، الدراسات الثقافية، الفنون."],"CNFJ":["المرشد","The Guide",["مرشد حكيم لا يفرض إرشاده – يقدم النصيحة لمن يطلبها، وينتظر حتى ينضج السائل ليتقبلها.","يجمع بين العمق العاطفي والتنظيم المنهجي – يخطط لرعاية الآخرين بعناية، لا بشكل عشوائي.","يقرأ نفوس من يرشدهم – يعرف متى يحتاج الشخص إلى كلمة تشجيع، ومتى يحتاج إلى صمت."],"عملياً: إرشاد، قيادة ملهمة، تدريب، منظمات غير حكومية، إدارة فرق إنسانية. دراسياً: الإرشاد النفسي، علم النفس التنظيمي، التدريب، إدارة الموارد البشرية."],"CNFD":["المتزن","The Balanced",["متزن لا يغرق في المثالية – يحلم لكنه لا يضيع في الأحلام، ويعرف متى ينزل إلى الأرض.","مرن في تطبيق قيمه – لا يتشدد، ويرى أن الظروف تغير الأحكام.","يستمع للجميع ثم يقرر بقلبه – يأخذ آراء الآخرين، لكن قراره النهائي مبني على قيمه."],"عملياً: عمل إنساني ميداني، استشارات أسرية، تنمية بشرية، إدارة مشاريع اجتماعية. دراسياً: التنمية البشرية، إدارة المشاريع الاجتماعية، علم النفس التطبيقي."],"CNFP":["المتناغم","The Harmonious",["ينسجم مع كل من حوله – كالماء يأخذ شكل الإناء، يحبه الناس لأنه لا يصطدم بهم.","يعبر عن مشاعره بصدق ورشاقة – لا يكبت، لكنه لا ينفجر، بل يعبر بأسلوب يلامس القلوب.","يكره النزاع ويتجنبه – قد يتنازل عن حقه ليعيد الهدوء، فيُستغل أحياناً."],"عملياً: مجالات إبداعية تفاعلية (فنون مسرحية، إعلام، كتابة إبداعية، فرق تطوير محتوى). دراسياً: الفنون الأدائية، الإعلام، الموسيقى، التصميم الجرافيكي، الدراسات الثقافية."],"ENTJ":["القائد","The Leader",["لا يعرف التوقف – يرى الهدف كالشمس في كبد السماء، ويمشي نحوه دون أن يلتفت.","يوقد الآخرين – يحرك في الفريق طاقة لا يعرفون أنهم يمتلكونها، ويدفعهم للإنجاز.","قاسٍ بالضرورة – لا يتسامح مع التراخي، ويرى أن الحزم أحياناً هو أوجه صور الرحمة."],"عملياً: بيئات تنافسية، قيادة فرق، إدارة مشاريع كبرى، مناصب عليا. دراسياً: إدارة الأعمال، القانون، العلوم السياسية، الهندسة."],"ENTD":["المنفذ","The Executor",["يقود من المقدمة والوسط – يوجه الفريق من الأمام، لكنه يتراجع ليدفع من الخلف حين يحتاج الأمر.","يعيد توجيه السفينة دون ذعر – يغير المسار بهدوء، وكأنه كان مخططاً من البداية.","سريع الاستجابة – لا ينتظر تعليمات جديدة، بل يقرأ المتغيرات ويتصرف فوراً."],"عملياً: إدارة أزمات، قيادة في بيئات متغيرة، شركات ناشئة. دراسياً: إدارة العمليات، اللوجستيات، الهندسة الصناعية، ريادة الأعمال."],"ENTP":["المبتكر","The Innovator",["محامي الشيطان الطبيعي – يرى الثغرة حيث يرى الآخرون البنيان، ويستمتع بفضحها.","يولد الأفكار كالمصنع – لا يجف لديه نبع الاحتمالات، لكنه يمل من تنفيذها سريعاً.","لا يؤمن بجدار – بالنسبة له، كل مشكلة لها باب خلفي، وكل قاعدة لها استثناء ذكي."],"عملياً: بيئة حرة تسمح بالتجريب والابتكار، فرق متعددة التخصصات، شركات ناشئة، مراكز بحث. دراسياً: الذكاء الاصطناعي، التصميم، الفلسفة، التسويق الرقمي."],"ENWJ":["المُبيِّن","The Clarifier",["يوضح الرؤى لمن لا يرونها – يبسّط الأفكار المعقدة دون أن يفقد عمقها، فيفهمها الجميع.","قائد لا يأمر بل يشرح – يقنع فريقه بأهمية الرحلة، فيتبعونه بشغف.","ينظم الأحلام لتصير خطوات – يأخذ الأفكار الكبيرة ويحولها إلى مهام يومية واضحة."],"عملياً: قيادة في مؤسسات كبرى، إدارة فرق إبداعية، مناصب دبلوماسية. دراسياً: العلاقات العامة، الدبلوماسية، إدارة الاتصال، القيادة."],"ENWD":["الدبلوماسي","The Diplomat",["يحل النزاع دون أن يشعر أحد بحل – يتدخل بلطف، فيظن الطرفان أنهما توصلا للحل بأنفسهما.","يتكيف مع كل ثقافة وكل شخص – يغير أسلوبه دون أن يفقد جوهره، فيصبح صديقاً للجميع.","يحافظ على تحالفات متعددة – يستطيع أن يكون صديقاً لطرفين متنازعين، ويبقي الثقة معهما."],"عملياً: قيادة فرق في بيئات سريعة التغيير، إدارة مشاريع طموحة، تطوير تنظيمي. دراسياً: التفاوض، الدبلوماسية، إدارة النزاعات، العلاقات الدولية."],"ENWP":["البليغ","The Eloquent",["كلماته تلامس القلوب قبل العقول – يختار العبارات التي تبقى في الذاكرة، وتغير النفوس.","يشرح الفكرة بطريقة كأنها ملكك أنت – تجعله حكمته يشعر كل فرد أن الكلام موجه إليه شخصياً.","يبدع تحت الضغط وبلا تحضير – أفضل خطبه تأتي ارتجالاً، وكأن الإلهام ينزل عليه في اللحظة."],"عملياً: مجالات إبداعية تتطلب تفاعلاً مع الجمهور (إعلام، تسويق، تنظيم فعاليات). دراسياً: الإعلام، الخطابة، التسويق، الفنون الأدائية."],"ENFJ":["المُربي","The Educator",["مربي بالفطرة، يرى إمكاناتك قبل أن تراها – يدفعك لتكون أفضل، ويؤمن بك أكثر من إيمانك بنفسك.","يؤثر في الناس بكاريزميته النادرة – يملك حضوراً يجعلك تريد أن تستمع له وتتبعه.","يضع توقعات عالية على نفسه وعلى غيره – قد يحترق لأنه يريد إنقاذ الجميع."],"عملياً: قيادة فرق، تدريب، تعليم، تنمية بشرية، منظمات غير حكومية، إدارة مؤسسات تعليمية. دراسياً: التربية، التعليم، علم النفس التربوي، القيادة، التدريب."],"ENFD":["القدوة","The Role Model",["قدوة يُحتذى بها بلا تكلف – يفعل الصواب لأنه يؤمن به، فيقلده الناس طواعية.","يُلهم بالقدوة لا بالكلام – لا يخطب كثيراً، لكن أفعاله أعلى صوتاً من أي خطاب.","يغير مساره دون أن يفقد ثقة الفريق – يتكيف بسلاسة، ويأخذ الجميع معه في التغيير."],"عملياً: قيادة فرق في بيئات متغيرة، إدارة مشاريع إنسانية، تدريب تنفيذي، منظمات دولية. دراسياً: القيادة التنفيذية، إدارة التغيير، علم النفس القيادي، التدريب المتقدم."],"ENFP":["المُحفِّز","The Motivator",["يُشعل الحماس في القلوب – يكفي أن يتحدث ليشعر من حوله بأن المستحيل ممكن.","يرى الاحتمالات الجميلة في كل موقف – حتى في الفشل يجد درساً وفرصة جديدة.","يبدأ مشاريع كثيرة ولا يكملها – يمل بسرعة، ويحتاج إلى من يساعده في المتابعة."],"عملياً: مجالات إبداعية، تسويق، إعلام، ريادة أعمال، فرق الابتكار. دراسياً: التسويق، الإعلام، ريادة الأعمال، الفنون الإبداعية، الاتصال الجماهيري."],"IGTJ":["الفاصل","The Arbiter",["حكيم لا يخطئ – يجمع بين رؤية الحالم وعين المهندس، فيرى ما سيكون وما هو كائن معاً.","بطيء الحسم متقنه – لا يتخذ قراراً حتى يقلب كل الاحتمالات، لكنه لا يتراجع بعده أبداً.","صامت بحضور ثقيل – لا يتحدث كثيراً، لكن حين يتكلم يشعر الجميع بأنه كان معهم في الغرفة طوال الوقت."],"عملياً: بيئات هادئة منظمة، تخطيط طويل المدى، إدارة مشاريع كبرى. دراسياً: الهندسة، التخطيط العمراني، إدارة المشاريع، الاقتصاد."],"IGTD":["المثابر","The Perseverant",["يملك خريطة وطرقاً بديلة – يخطط للمسار لكنه يعدله فوراً إذا ظهر عائق، دون أن يضيع الوقت في التحسر.","صامد كالصخر – لا يهتز أمام الانتكاسات، لأن ثقته في منهجه لا في الظروف.","يتحمل الغموض – لا يحتاج إلى رؤية النهاية ليمشي، يكفيه أن يعرف الاتجاه."],"عملياً: مشاريع تتطلب تخطيطاً دقيقاً مع تكيف سريع (إدارة مشاريع تقنية، بحث علمي تطبيقي). دراسياً: الهندسة الميكانيكية، علوم الحاسوب، إدارة المشاريع."],"IGTP":["الفاحص","The Examiner",["يدقق بلا ملل – يفحص كل شيء بعين لا تكتفي بالسطح، كأنه يبحث عن عيب خفي في تحفة فنية.","يحب التجريب أكثر من النتيجة – رحلة الاكتشاف عنده ألذ من الوصول، لذا قد يضيع في التفاصيل.","فضولي غير منظم – سؤاله الدائم 'ماذا لو جربنا العكس؟' يفتح آفاقاً لكنه قد يشتت مساره."],"عملياً: بيئة حرة غير تقليدية، مختبرات ابتكار، عمل ميداني. دراسياً: العلوم التجريبية، الهندسة المعمارية، الفنون التطبيقية، التقنية."],"IGWJ":["المعتمد","The Reliable",["يعتمد عليه كالجبل – لا يخلف وعداً، ولا يتأخر عن مهمة، ولا يخذل من ائتمنه.","يجمع بين الحلم والعمل – يرى المستقبل بعينيه، لكنه يبني أساساته بيديه.","ثقيل الحركة خفيف النتائج – يبدو بطيئاً في التخطيط، لكن إنجازه يفاجئ الجميع."],"عملياً: تخطيط استراتيجي، إدارة مشاريع معقدة، مجالات أكاديمية. دراسياً: الهندسة، التخطيط العمراني، البحث العلمي، الإدارة."],"IGWD":["الواثق","The Confident",["واثق من قدرته على التعلم – لا يخاف من الجديد، فهو يعرف أنه سيتقنه بمجرد أن يلمسه.","لا يهتز عندما تتغير المعطيات – يعدل خططه بهدوء، وكأن التغيير جزء من الخطة الأصلية.","يتخذ القرارات المصيرية وحده – يستشير لكنه لا يحمل غيره تبعات قراراته."],"عملياً: إدارة مشاريع تتطلب تخطيطاً دقيقاً مع احتمالية تغيير المسار (بحث علمي تطبيقي، استشارات إدارية). دراسياً: العلوم التطبيقية، الهندسة، إدارة المشاريع، الدراسات المستقبلية."],"IGWP":["الراصد","The Observer",["يرى ما لا يراه غيره – يلتقط الإشارات الخفية، ويقرأ النوايا قبل أن تعلن.","لا يتدخل إلا بعد أن يتأكد – يفضل أن يكون مراقباً صامتاً، ولا يتحرك حتى تتكامل الصورة.","يحتفظ بملاحظاته لنفسه غالباً – لا يشارك بكل ما يراه، فيبدو غامضاً لمن حوله."],"عملياً: مجالات إبداعية وفكرية تسمح بالمرونة (كتابة، فنون، بحث حر). دراسياً: الأنثروبولوجيا، علم الاجتماع، الفلسفة، الدراسات البينية."],"IGFJ":["الصادق","The Truthful",["صادق حتى لو كلفه ذلك – لا يجامل على حساب الحقيقة، ولا يقول إلا ما يعتقد.","يخدم من يحب بانتظام – يخطط لرعاية أسرته وأصدقائه، ويهتم بتفاصيل احتياجاتهم.","يصدقه الناس قبل أن يتكلم – سمعته في الصدق تسبقه، فيثقون به دون دليل."],"عملياً: مجالات إنسانية تتطلب تنظيماً (إدارة جمعيات خيرية، تنظيم فعاليات اجتماعية، إدارة رعاية صحية). دراسياً: الخدمة الاجتماعية، إدارة المنظمات غير الربحية، الصحة العامة، الإدارة الصحية."],"IGFD":["المؤازر","The Supporter",["يؤازر دون أن ينتظر مقابل – يعطي من وقته وجهده، ويسعد برؤية الآخرين بخير.","يتكيف مع احتياجات من يساعدهم – يغير أسلوب دعمه حسب الشخص والموقف.","خير سند في الأوقات الصعبة – لا يهرب عندما تشتد الظروف، بل يقف بجانب من يحتاجه."],"عملياً: مشاريع إنسانية تتطلب تخطيطاً مع قدرة على التكيف (إغاثة ميدانية، تنسيق برامج تنمية). دراسياً: إدارة المشاريع الإنسانية، الإغاثة والتنمية، العمل الاجتماعي الميداني."],"IGFP":["المتعاطف","The Compassionate",["يشعر بآلام الآخرين كأنها آلامه – يبكي مع الباكين، ويضحك مع الضاحكين، تعاطفه حقيقي وعميق.","يساعد بعفوية دون تخطيط – يرى حاجة فيقدم يد العون دون أن يفكر طويلاً.","قد يرهقه التعاطف فينسى نفسه – يستهلك عاطفياً، ويحتاج إلى وقت لوحده ليعيد شحن طاقته."],"عملياً: مجالات إبداعية إنسانية (فنون مجتمعية، عمل تطوعي ميداني، تدريب حر). دراسياً: الفنون المجتمعية، العمل التطوعي، الإرشاد النفسي غير التقليدي، الدراسات الإنسانية."],"CGTJ":["المؤسس","The Founder",["يؤسس ثم يختفي – يبني الهيكل ويضع الأسس، ثم ينسحب ليرى الفريق يعمل بمفرده.","يرى الجزء والكل معاً – لا تشغله الشجرة عن الغابة، ولا الغابة عن تفاصيل الجذع.","يتحدث بلغة كل فريق – يستطيع أن يشرح الرؤية للمهندس كما يشرحها للإداري، بطلاقة تبعث الثقة."],"عملياً: تأسيس مشاريع جديدة، إدارة فرق ناشئة، حاضنات أعمال. دراسياً: إدارة الأعمال، ريادة الأعمال، الاقتصاد، الهندسة الإدارية."],"CGTD":["المدير","The Manager",["يدير بالثقة لا بالخوف – يثق في فريقه، لكنه يتابع بهدوء، ويصحح بهدوء.","يحول الأزمات إلى فرص – يرى في كل عائق درساً، وفي كل فشل إعادة تموضع.","لا تشغله الخطة عن الهدف – يغير الأدوات دون تردد، ولا يتعلق بطريق معين."],"عملياً: إدارة مشاريع كبرى، استشارات استراتيجية، مناصب قيادية عليا. دراسياً: إدارة الأعمال، الإدارة العامة، الهندسة الصناعية، اللوجستيات."],"CGTP":["المدقق","The Auditor",["يكتشف الثغرات كالمتخصص – يمر على أي نظام، وتراه عيناه كالأشعة السينية.","متجول بين الأقسام – لا يحب البقاء في مكان واحد، فيجمع خبرات متفرقة.","صريح بأدب – يقول الحقيقة لكن بأسلوب لا يجرح، وكأنه يقرأ تقريراً موضوعياً لا يخصه."],"عملياً: بيئات إبداعية، بحث متعدد التخصصات، شركات ناشئة، تدقيق ومراجعة. دراسياً: المحاسبة، التدقيق، العلوم المالية، المجالات متعددة التخصصات."],"CGWJ":["القيادي","The Leading Figure",["يقود من الخلف تارة ومن الأمام تارة – يقرأ الموقف ويعرف متى يتقدم ومتى يفسح المجال لغيره.","يرى الصورة الكبيرة والتفاصيل الدقيقة معاً – لا تشغله الرؤية عن الخطوات، ولا الخطوات عن الرؤية.","يُلهم الثقة في كل من يعمل معه – يشعر الفريق بالأمان تحت قيادته، لأنه عادل وحكيم."],"عملياً: مناصب قيادية عليا، إدارة فرق متعددة التخصصات، تخطيط استراتيجي رفيع. دراسياً: القيادة، إدارة الأعمال، الدراسات التنفيذية، الهندسة الإدارية."],"CGWD":["المعتدل","The Moderate",["لا يميل إلى طرف – يرى أن الحكمة في الوسط، وأن التطرف خطأ في كل شيء.","يتكيف مع أي بيئة دون أن يفقد هويته – يبقى هو نفسه في المجلس الرسمي وفي الجلسة العائلية.","يوزن الأمور بميزان دقيق – لا يغفل عن المنطق ولا عن المشاعر، فيصل إلى حلول ترضي الجميع."],"عملياً: بيئات شديدة التغير والتعقيد (إدارة أزمات، قيادة في منظمات دولية، استشارات استراتيجية). دراسياً: إدارة الأزمات، الدراسات المستقبلية، العلاقات الدولية، الاستراتيجيات المعقدة."],"CGWP":["المُبصِر","The Insightful",["يرى الجوهر قبل الصورة – ينفذ إلى لب الأشياء بسرعة، ويعرف ما يخفى خلف المظاهر.","يملك حدساً نادراً في قراءة النتائج – يتوقع ما سيحدث بدقة، كأنه يعيش المستقبل قبل أن يأتي.","لا يحب أن يُحشر في قالب – يفضل الحرية في التفكير والعمل، ويشعر بالاختناق في الروتين."],"عملياً: مجالات إبداعية تتطلب تفاعلاً بشرياً معتدلاً (إعلام، تسويق إبداعي، استشارات حرة). دراسياً: التسويق الاستراتيجي، الإعلام، الدراسات الثقافية، الفنون."],"CGFJ":["المُصلح","The Reformer",["يرى الخلل في النظام ويخطط لإصلاحه – لا يكتفي بالنقد، بل يضع خطة عمل للتغيير.","يجمع بين حرارة العاطفة وبرودة التنظيم – يحب الناس ويخطط لمصلحتهم بمنهجية.","يستطيع قيادة التغيير دون أن يُكره أحداً – يقنع بفعالية، ويأخذ الجميع معه في رحلة الإصلاح."],"عملياً: مناصب قيادية في منظمات غير حكومية، إدارة فرق إنسانية، تنسيق برامج تنموية، تنمية مجتمعية. دراسياً: التنمية المجتمعية، إدارة المنظمات غير الربحية، السياسات الاجتماعية، الإصلاح المؤسسي."],"CGFD":["المسالم","The Peaceful",["يكره النزاع ويتجنبه بذكاء – يجد طرقاً مبتكرة لتهدئة الأجواء دون أن يتنازل عن جوهره.","يجمع بين الفرقاء دون أن يتعب – لديه موهبة في صنع السلام، كأنه يمتلك عصا سحرية.","يبقى هادئاً في قلب العاصفة – لا ينفعل، فيشعر الجميع بالأمان بقربه."],"عملياً: بيئات إنسانية متغيرة (إدارة مشاريع دولية، تنسيق برامج لاجئين، منظمات إنسانية عبر الحدود). دراسياً: حل النزاعات، السلام الدولي، الدراسات الإنسانية، العلاقات بين الثقافات."],"CGFP":["الودود","The Affectionate",["ودوده يفتح القلوب – يدخل إلى أي مكان فيصبح صديقاً للجميع خلال دقائق.","يجيد الاستماع بصدق – لا ينتظر دوره ليتكلم، بل ينصت كأن ما تقوله هو أهم شيء في العالم.","يحب الناس ويحبونه – يكاد لا يخلق عدواً، فالجميع يشعر بالراحة معه."],"عملياً: مجالات إنسانية إبداعية (إعلام مجتمعي، فنون تفاعلية، استشارات حرة في قضايا اجتماعية). دراسياً: الإعلام المجتمعي، الفنون التفاعلية، العلاقات العامة، التنمية المحلية."],"EGTJ":["الوالي","The Governor",["يحكم بالعدل لا بالهوى – يضع القوانين ويطبقها على نفسه قبل الآخرين.","يجمع الفريق على رؤية – يستطيع أن يقنع المتفرقين بأن مصلحتهم في الوحدة.","صارم لكنه محبوب – يحترمه الجميع لأنهم يعرفون أنه لا يطلب إلا ما يفعله أولاً."],"عملياً: إدارة فرق، مشاريع كبرى، قطاع الأعمال، مناصب حكومية عليا. دراسياً: الإدارة العامة، العلوم السياسية، القانون، الهندسة."],"EGTD":["الفعال","The Effective",["سريع كالبرق، حكيم كالشيخ – يقرأ الموقف في لحظة، ويتخذ قراراً كان غيره يحتاج ساعات ليصل إليه.","يغير التكتيك دون أن يلاحظ الفريق – يقود بثبات، لكنه يلتف حول العوائق بمهارة.","يؤثر بالحضور لا بالكلام – يكفيه أن يكون موجوداً ليشعر الفريق بالأمان، لأنه حل المشكلات قبل أن تظهر."],"عملياً: إدارة مشاريع معقدة، قيادة في شركات تقنية، استشارات، بيئات دولية. دراسياً: إدارة الأعمال الدولية، الهندسة الإدارية، تقنية المعلومات."],"EGTP":["الملهم","The Inspirer",["يشعل الحماس بلا موعد – كلماته تترك أثراً، ورؤيته تفتح شهية العمل.","لا يحب التفاصيل الصغيرة – يرى الجبل ولا يرى الحصى، يحتاج من يتبعه ليتولى الدقة.","متقلب الأهواء بإيجابية – ينتقل من فكرة لأخرى كالنحلة، لكنه يترك وراءه عسلاً."],"عملياً: ورش عمل إبداعية، فرق ابتكار، ريادة أعمال، إعلام وتحفيز. دراسياً: التسويق، الإعلام، التصميم، ريادة الأعمال."],"EGWJ":["الرائد","The Pioneer",["يسبق الجميع إلى المجهول – لا يخاف من الدخول إلى مناطق لم يسبقه إليها أحد، ويأخذ الآخرين معه.","يحول الرؤية إلى حركة جماعية – لا يبقي الفكرة حبيسة رأسه، بل يصنع منها فريقاً ومشروعاً.","يؤسس أنظمة تدوم – لا يبني مؤقتاً، بل يضع أسساً متينة تستمر بعده."],"عملياً: قيادة في مؤسسات كبرى، إدارة مشاريع ضخمة، مجالات دبلوماسية ومنظمات دولية. دراسياً: ريادة الأعمال، القيادة الاستراتيجية، إدارة الابتكار، العلاقات الدولية."],"EGWD":["المؤثر","The Influencer",["يغير في الناس دون أن يشعروا – كلماته وأفعاله تترك أثراً عميقاً، دون أن يكون متطفلاً.","يجمع بين القوة واللين – يستطيع أن يكون حازماً في المبادئ، مرناً في الأساليب.","يتكيف مع كل جمهور – يقرأ غرفة كاملة في دقائق، ويعرف كيف يخاطب كل شخص بما يناسبه."],"عملياً: قيادة مشاريع معقدة في بيئات غير مستقرة (منظمات دولية، شركات تقنية ناشئة، إدارة تحول مؤسسي). دراسياً: إدارة التغيير، القيادة التحويلية، التسويق المؤثر، الاتصال الاستراتيجي."],"EGWP":["المتكلم","The Speaker",["يتحدث فيحيا الحلم – لا يصف المستقبل فقط، بل يجعلك تعيش فيه بنشوة.","يرتجل كأنه يقرأ من كتاب – لا يحتاج إلى تحضير مسبق، فالحكمة والبلاغة عنده فطريتان.","يشعل الحماس ثم يتركهم – يلهم الجمهور، لكنه قد لا يتابع التفاصيل بعد انتهاء الحدث."],"عملياً: مجالات إبداعية تفاعلية (إعلام، تنظيم فعاليات، تسويق ابتكاري، تدريب). دراسياً: الإعلام، الخطابة، المسرح، التسويق."],"EGFJ":["السفير","The Ambassador",["يمثل مجموعته بأفضل صورة – سفير حقيقي، ينقل صورة مشرقة عن فريقه أو قضيته.","يجمع بين الدبلوماسية والصدق – لا يكذب لكنه يختار الكلمات المناسبة لتمرير الرسالة.","يبني جسوراً بين الثقافات – يستطيع التقريب بين أطراف متباعدة، فيصبح وسيطاً ناجحاً."],"عملياً: قيادة منظمات إنسانية، إدارة مستشفيات، تنظيم حملات مجتمعية، مؤسسات تعليمية كبرى. دراسياً: العلاقات الدولية، الدبلوماسية، إدارة المنظمات غير الحكومية، الاتصال الجماهيري."],"EGFD":["الناشط","The Activist",["يتحرك في الميدان ولا ينتظر – يرى ظلماً فيتحرك فوراً، لا ينتظر تعليمات ولا تصاريح.","يجيد التعامل مع الأزمات المفاجئة – في الكوارث، تجده أول الحاضرين وأكثرهم فعالية.","يغير التكتيكات لكن لا يغير القضية – يلتف حول العوائق بذكاء، لكنه لا يتخلى عن هدفه."],"عملياً: إدارة مشاريع إنسانية في مناطق نزاع أو كوارث، قيادة فرق إغاثة، منظمات دولية. دراسياً: النشاط السياسي، العمل الإغاثي، حقوق الإنسان، إدارة الكوارث."],"EGFP":["الاجتماعي","The Social",["يضيء الغرفة بمجرد دخوله – حضوره يرفع الطاقة، ويجعل الناس أكثر سعادة.","يعرف الجميع ويعرفه الجميع – شبكة علاقاته واسعة جداً، وهو فخر أي فريق.","يبدأ مبادرات اجتماعية رائعة لكنه ينسى متابعتها – عنده ألف فكرة لفعالية، لكن يحتاج من يكملها."],"عملياً: مجالات إنسانية تفاعلية (تنظيم فعاليات خيرية، توعية مجتمعية، إعلام إنساني). دراسياً: تنظيم الفعاليات، العلاقات العامة، الإعلام المجتمعي، العمل التطوعي."],"ISTJ":["المفتش","The Inspector",["دقيق لا يخطئ – كأن عينيه مجهر، وذاكرته أرشيف لا يضيع شيئاً.","ملتزم كالعهد – إذا قال سأفعل، فكأن الأمر قد حدث. يصدقه الجميع قبل أن يبدأ.","يتحمل أكثر من طاقته – لا يطلب المساعدة حتى ينكسر، لأنه يرى أن المسؤولية وحدها."],"عملياً: بيئات مستقرة ومنظمة، مهام واضحة، مجالات إدارية ومحاسبة وقانون. دراسياً: المحاسبة، القانون، الإدارة العامة، الهندسة التقليدية."],"ISTD":["المنضبط","The Disciplined",["منضبط بلا جمود – يلتزم بالقواعد حتى تصبح عادة، لكنه يتجاوزها إذا لزم المصلحة.","يتكيف دون ضجيج – يتغير مع الظروف بهدوء، ولا يشتكي من تعديل الخطة.","عمود فقري للفريق – لا يظهر كثيراً، لكن الفريق ينهار إذا غاب."],"عملياً: بيئات تتطلب دقة عالية مع إمكانية تغييرات (إدارة مشاريع، عمليات لوجستية). دراسياً: اللوجستيات، إدارة سلسلة التوريد، الهندسة الصناعية."],"ISTP":["الحرفي","The Artisan",["تقرأ يده ما لا تقرأه عين غيره – يكفي أن يلمس الآلة ليعرف مرضها، وكأنه يسمع نبضها.","بطل اللحظة الطارئة – في الأزمات، يصبح أسرع وأهدأ، وكأنه خُلق لتلك اللحظة.","يتعلم بالتفكيك – لا يقرأ التعليمات، بل يفكك الشيء ويعيد تركيبه، وهكذا يتقنه."],"عملياً: عمل ميداني وتطبيقي، مجالات حرفية وتقنية. دراسياً: التعليم المهني، الهندسة الميكانيكية، صيانة الأجهزة، الرياضات العملية."],"ISWJ":["الأمين","The Trustworthy",["أمين كاليد الأمينة – لا يخون سراً، ولا يفرط بأمانة، ولا يضيع حقاً.","يذكر التفاصيل الصغيرة التي تنسى – يتذكر أعياد الميلاد، المواعيد، والاحتياجات الصغيرة لمن حوله.","يخدم بصمت دون انتظار شكر – لا يطلب التقدير، لكنه يشعر بالألم حين لا يراه أحد."],"عملياً: مجالات تتطلب دقة واهتماماً بالتفاصيل مع التعامل مع الناس (تمريض، محاسبة، إدارة مكتبية). دراسياً: المحاسبة، التمريض، الإدارة المكتبية، الخدمة الاجتماعية."],"ISWD":["الثابت","The Steadfast",["ثابت على المبادئ مرن في الأسلوب – لا يتنازل عن قيمه، لكنه يغير طريقته حسب الموقف.","صامد في الأزمات – لا ينهار تحت الضغط، ويجد طريقة ليكمل حتى لو كان الطريق صعباً.","لا يطلب المساعدة إلا نادراً – يعتمد على نفسه، لكنه لا يرفض يداً تمتد إليه."],"عملياً: بيئات تتطلب دقة مع احتمالية تغيير الخطط (إدارة مشاريع صغيرة، تنسيق إداري). دراسياً: إدارة المشاريع، الخدمة الاجتماعية الميدانية، الإدارة الصحية."],"ISWP":["الزاهد","The Ascetic",["زاهد لا يطمع، قنوع لا يسأل – يكتفي بالقليل، ويعطي الكثير، ولا ينتظر مقابلاً.","يعيش اللحظة بوعي وهدوء – لا يعلق بالماضي ولا يقلق من المستقبل، بل يستمتع بما هو كائن.","يحب الجمال البسيط – يرى الجمال في التفاصيل الصغيرة: ضوء القمر، رائحة المطر، ابتسامة طفل."],"عملياً: مجالات تتطلب تفاعلاً بشرياً ومرونة (ضيافة، خدمة عملاء، عمل تطوعي). دراسياً: الخدمة الاجتماعية، التمريض، الفلسفة، العمل الإنساني."],"ISFJ":["الحامي","The Protector",["يحمي من يحب بكل ما يملك – جدار حماية بشري، لا يسمح لأذى أن يصل إلى أهله.","يتذكر كل التفاصيل الصغيرة – لا ينسى عيد ميلاد، ولا دواء يحتاجه مريض، ولا موعداً مهماً.","يخدم بصمت ويحترق في صمت – لا يطلب مساعدة، وقد يهمل نفسه ليرعى غيره."],"عملياً: مجالات تتطلب رعاية واهتماماً بالتفاصيل (تمريض، تعليم، إدارة مكتبية، خدمة اجتماعية). دراسياً: التمريض، التعليم الابتدائي، الخدمة الاجتماعية، الإدارة المكتبية، المكتبات."],"ISFD":["الأصيل","The Authentic",["أصيل لا يتصنع – صادق في مشاعره، واضح في نيته، لا يحاول أن يكون ما ليس عليه.","يرعى الآخرين بمرونة – يغير أسلوب رعايته حسب احتياجات كل شخص.","يقف بجانب أهله في السراء والضراء – لا يتخلى عنهم في الأوقات الصعبة."],"عملياً: بيئات تتطلب رعاية مع احتمالية تغيير الخطط (تمريض طوارئ، تنسيق إداري في بيئة ديناميكية). دراسياً: التمريض السريري، إدارة الرعاية الصحية، الخدمة الاجتماعية الميدانية."],"ISFP":["الفنان","The Artist",["يرى الجمال حيث لا يراه غيره – يكتشف تفاصيل جميلة في الأشياء العادية، ويحولها إلى فن.","يعبر عن مشاعره بلون أو نغمة أو حركة – عندما يعجز الكلام، يتحدث فنه.","يعيش اللحظة بصدق – لا يحب التخطيط للمستقبل، ويفضل أن يأخذ كل يوم كما يأتي."],"عملياً: عمل إبداعي يسمح بالتعبير عن النفس (رسم، تصميم، موسيقى، عمل في الطبيعة). دراسياً: الفنون الجميلة، التصميم الجرافيكي، الموسيقى، التصوير الفوتوغرافي، فنون الطهي."],"CSTJ":["الإداري","The Administrator",["يدير الوقت والناس معاً – ينظم المهام ويتعامل مع البشر بذكاء، فيرضى الجميع.","محايد كالميزان – لا يحابي، ولا يظلم، يوزع المسؤوليات بالعدل.","حاضر في التفاصيل – لا تفوته واجب، ولا يغفل عن مهمة، كأن عينيه في كل مكان."],"عملياً: مناصب إشرافية تتطلب تنظيماً وتواصلاً (مدير فرع، مشرف فريق، منسق إداري). دراسياً: الإدارة، الموارد البشرية، المحاسبة، العلوم الإدارية."],"CSTD":["المراقب","The Supervisor",["يراقب من بعيد ويتدخل من قريب – يتابع أداء الفريق بحرية، لكنه يظهر في اللحظة الحاسمة.","لا يثقل على أحد – يتكيف مع إيقاع كل موظف، فيعطي مساحة ولا يضغط بلا داع.","يحافظ على الجودة تحت الضغط – حتى في أسرع الظروف، لا يتنازل عن المعايير."],"عملياً: إدارة مشاريع متوسطة، منسق لوجستي، مشرف إنتاج في بيئات متغيرة. دراسياً: إدارة الإنتاج، مراقبة الجودة، الهندسة الصناعية."],"CSTP":["الفني","The Technical",["يده حل سريع – أي عطل تقني، يكفي أن يمر عليه ليصلحه، كأن لديه عصا سحرية.","يتنقل بين المهام بسلاسة – يبدأ مشروعاً، يتركه، يعود إليه، ولا يختل عليه الأمر.","يتعلم بالتجريب لا بالقراءة – يفضل الضغط على الأزرار ليرى ماذا يحدث، على قراءة الدليل."],"عملياً: عمل تقني يتنوع بين المهام (فني صيانة متنقل، منسق فعاليات، مدرب رياضات عملية). دراسياً: التعليم التقني، صيانة الحاسوب، الكهرباء، الرياضات التطبيقية."],"CSWJ":["الموجّه","The Guide",["يرشد بلطف ولا يفرض – يضعك على الطريق ثم يتركك تمشي، لكنه يبقى قريباً في حال احتجته.","يجمع بين الخبرة والتواضع – يعرف الكثير لكنه لا يتعالى، فيحبه الناس ويستمعون له.","ينظم حياة غيره دون أن يشعروا – يدبر الأمور من خلف الكواليس، فيجد الجميع كل شيء جاهزاً."],"عملياً: مناصب إشرافية تتطلب تنظيماً وتواصلاً (مشرف فريق، منسق إداري، مرشد مهني). دراسياً: الإرشاد النفسي، الموارد البشرية، التدريب، الإدارة."],"CSWD":["المُيسِّر","The Facilitator",["يسهل الأمور للجميع – يزيل العوائق، ويبسط الإجراءات، ويجعل المهام الصعبة تبدو سهلة.","يتكيف مع إيقاع كل فرد – لا يفرض سرعته، بل يمشي مع الفريق بخطواتهم.","يخطط ثم يعدل ثم يخطط – لا يتشبث بخطة جامدة، بل يعيد ترتيب الأوراق باستمرار."],"عملياً: إدارة مشاريع متوسطة، تنسيق لوجستي، بيئات تتطلب تواصلاً مع فرق متعددة. دراسياً: إدارة الفعاليات، اللوجستيات، إدارة العمليات، التدريب."],"CSWP":["المساند","The Supporter",["يسند دون أن يثقل – يدعمك من الخلف، ولا ينتظر منك أن تشكره.","يملأ الفجوات بهدوء – يرى النقص فيعمل على سده، دون أن يلفت انتباه أحد.","يحب الحرية في تقديم المساعدة – لا يحب أن يطلب منه المساعدة، بل يفضل أن يبادر بها متى رأى الحاجة."],"عملياً: مجالات الخدمة أو الحرف التي تتطلب تنقلاً (فني خدمات، منسق فعاليات، مدرب عملي). دراسياً: الخدمات الاجتماعية، التمريض، التدريب التقني، الإدارة الميدانية."],"CSFJ":["المضيف","The Host",["مضيف لا يُضاهى – يجعل ضيوفه يشعرون كأنهم في بيتهم، ويهتم بأدق التفاصيل.","يجمع بين الدفء والنظام – منزل مرتب، طعام شهي، واستقبال حار، كل في مكانه.","يخطط للفعاليات ببراعة – لا تفوته جزئية، والضيوف لا يشعرون بجهد التخطيط خلف الكواليس."],"عملياً: مناصب إشرافية في مجالات الرعاية (مشرف تمريض، منسق خدمات اجتماعية، مدير قسم في مدرسة). دراسياً: إدارة الضيافة، إدارة الفعاليات، الخدمة الاجتماعية الإدارية، إدارة المرافق."],"CSFD":["المُعمِّر","The Developer",["يُعمّر ويبني ويدعم النمو – يرى الإمكانات في الأشخاص والأماكن، ويعمل على تطويرها.","يخطط بعناية ويتكيف بحكمة – يضع خططاً للرعاية لكنه يعدلها عند الحاجة.","يبني علاقات طويلة الأمد – لا يترك الناس بعد أن يبدأ في رعايتهم، بل يبقى معهم."],"عملياً: إدارة مشاريع رعاية صحية، تنسيق برامج دعم اجتماعي، فرق إنسانية متعددة. دراسياً: تطوير المجتمعات، إدارة المشاريع التنموية، الصحة العامة، إدارة المرافق."],"CSFP":["اللبق","The Tactful",["يلبَق في كلماته فيحب – يختار العبارات التي لا تجرح، حتى عندما يقول الحق.","يتنقل بين المجالس بسلاسة – يعرف كيف يتحدث مع الطفل كما يعرف كيف يخاطب الحكيم.","يخلق جواً من الرقي أينما حل – حضوره يرفع من ذوق المكان."],"عملياً: مجالات فنية تتطلب تفاعلاً مع الجمهور بشكل معتدل (معارض فنية، تصميم داخلي، تدريب فنون). دراسياً: التصميم الداخلي، تنظيم المعارض، الفنون التطبيقية، العلاقات العامة."],"ESTJ":["المشرف","The Overseer",["ينظم الفوضى بيد من حديد – يضع القواعد ويطبقها، فلا مجال للفوضى في نطاقه.","يتوقع الأفضل من الجميع – يدفع فريقه للتميز، ولا يتسامح مع الإهمال.","يحمي فريقه من الخارج – إذا تعرض فريقه لهجوم، كان درعهم وسيفهم معاً."],"عملياً: إدارة عليا، إدارة شركات، مجالات عسكرية، قضاء. دراسياً: إدارة الأعمال، القانون، العلوم العسكرية، الإدارة العامة."],"ESTD":["العملي","The Practical",["يغير السرعة حسب الطريق – يقود بثبات، لكنه يهدئ عندما يكون الطريق وعِراً، ويسرع عندما يكون ممهداً.","يسمع للفريق ثم يقرر – يستشير قبل أن يحسم، لكنه لا يتخلى عن مسؤوليته.","يصحح المسار دون خسائر – يعدل الخطة قبل أن تتعطل، وكأنه يرى المستقبل بخطوة."],"عملياً: إدارة فرق في بيئات متغيرة، مشاريع تحتاج إلى تعديلات مستمرة. دراسياً: إدارة المشاريع، الهندسة العملية، التسويق."],"ESTP":["المقدام","The Bold",["بطل المغامرة – يخوض ما يخافه غيره، ويحل المشكلة في اللحظة دون تخطيط مسبق.","لحظي بامتياز – لا يهتم بالماضي ولا يقلق من المستقبل، كل اهتمامه في 'الآن'.","يقرأ غرفة كاملة في دقائق – يعرف من الذي يحب ومن الذي يكره، وكيف يتعامل مع كل شخص."],"عملياً: عمل ميداني، مبيعات، ريادة أعمال، مجالات رياضية، فرق طوارئ. دراسياً: الرياضة، التسويق، إدارة الأزمات، التدريب العملي."],"ESWJ":["الخبير","The Expert",["خبير يعرف كل كبيرة وصغيرة في مجاله – يُسأل فيجيب، ويُستشار فيفتي، وثقته في علمه عالية.","يقود بالقدوة لا بالأوامر – يبذل جهداً أكبر من فريقه، فيحترمونه ويتبعونه.","ينظم المعرفة ويشاركها – لا يبخل بعلمه، بل يوثقه وينشره لمن يحتاج."],"عملياً: مجالات إدارية وخدمية (إدارة مستشفيات، تنظيم فعاليات، قيادة فرق عمل تطوعي). دراسياً: الإدارة الصحية، الخدمة الاجتماعية، إدارة المؤسسات، الخبرة العملية."],"ESWD":["الميداني","The Field Specialist",["في الميدان كما في بيته – يتنقل بين المواقع بسهولة، ويتعامل مع المتغيرات بمرونة.","يخدم الفريق من الخط الأمامي – لا يقف خلف مكتب، بل يشارك في العمل الميداني.","يعدل الخطط وفق واقع الأرض – لا يتشبث بنظرية لا تنطبق على أرض الواقع."],"عملياً: قيادة فرق في بيئات متغيرة (إدارة مشاريع إنسانية، إشراف على فرق مبيعات ميدانية). دراسياً: العمل الميداني، الإدارة الميدانية، العلاقات العامة، إدارة المشاريع."],"ESWP":["المتحدث","The Spokesperson",["يعبر عن المجموعة كأنه صوتها الوحيد – يستطيع تلخيص مشاعر وآراء الكثيرين في كلمات قليلة.","عفوي في كلامه صادق في شعوره – لا يتكلف، فيصدقه الناس ويحبونه.","يتحدث فينقل صورة حية – كأنه يرسم بالكلمات، فيرى السامعون ما يصفه."],"عملياً: مجالات تفاعلية تتطلب عفوية (ضيافة، سياحة، تنظيم فعاليات صغيرة). دراسياً: العلاقات العامة، الإعلام، السياحة، الخدمة الاجتماعية."],"ESFJ":["الراعي","The Patron",["يرعى الجميع كأنهم عائلته – يتبنى مسؤولية سعادة من حوله، ويعمل بجد لراحتهم.","ينظم الحياة الاجتماعية لمن حوله – هو من يتصل، ومن يخطط، ومن يتذكر الجميع.","يقدم الكثير وقد لا يجد من يقدم له – عطاؤه قد يستهلكه، ويحتاج من يذكره بأن له حقوقاً أيضاً."],"عملياً: مجالات الضيافة، الرعاية الصحية، التعليم، تنظيم الفعاليات، العلاقات العامة. دراسياً: إدارة الفنادق، العلاقات العامة، التمريض، التعليم، إدارة الفعاليات."],"ESFD":["المُؤنِس","The Companion",["يُؤنِس الوحدة ويكسر الجليد – حيثما حل، شعر الناس بالراحة والدفء.","يتكيف مع أي مزاج أو حالة – يعرف متي يضحك ومتى يصمت، ومتى يتحرك ومتى ينتظر.","يرافق من يحتاج إلى مرافق – كظله، موجود عند الحاجة، غير ثقيل في غيرها."],"عملياً: بيئات رعاية متغيرة (إدارة فعاليات اجتماعية متنوعة، تنسيق في المستشفيات). دراسياً: إدارة الرعاية الصحية، إدارة الفعاليات، الخدمة الاجتماعية التفاعلية."],"ESFP":["المُتألِّق","The Brilliant",["يتألق في الضوء ويضيء من حوله – كنجم في سماء الحفلات، يجذب الأنظار ويترك أثراً.","يضحك من قلبه ويُضحك من حوله – مرح طبيعي، لا يتكلف، فيحب الناس قربه.","يعيش الحاضر بكامل طاقته – لا يهتم كثيراً بالماضي ولا المستقبل، المهم هو الآن والمتعة الآن."],"عملياً: مجالات فنية وترفيهية (تمثيل، تقديم برامج، تنظيم حفلات، سياحة). دراسياً: الفنون المسرحية، الإعلام، السياحة، إدارة الفعاليات، الترفيه."]};
 
-  <script>
-    (function(){
-      // ----------------------------- الأسئلة الـ60 -----------------------------
-      const rawQuestions = [
-        { axis: 'IE', text: "بعد يوم دراسي أو عمل طويل ومليء بالتفاعلات، أول ما تحتاجه هو الانعزال التام لشحن طاقتك." },
-        { axis: 'IE', text: "تجد متعة حقيقية في بدء محادثات مع أشخاص لا تعرفهم في المناسبات الاجتماعية." },
-        { axis: 'IE', text: "تفضل العمل ضمن مجموعة تناقش الأفكار بصوت عالٍ بدلاً من العمل بمفردك." },
-        { axis: 'IE', text: "تشعر بالاستنزاف السريع إذا اضطررت للتحدث والمجاملة لأكثر من ساعتين متواصلة." },
-        { axis: 'IE', text: "الصمت الممتد بينك وبين صديقك أثناء جلوسكما لا يشعرك بأي إحراج أو حاجة لكسره." },
-        { axis: 'IE', text: "تفكر وتستوعب المعلومات بشكل أفضل عندما تتحدث بها وتناقشها مع غيرك." },
-        { axis: 'IE', text: "دائرتك الاجتماعية ضيقة ومختارة بعناية، وتكتفي بعدد قليل من الأصدقاء المقربين." },
-        { axis: 'IE', text: "البقاء في المنزل دون خطط طوال عطلة نهاية الأسبوع يجعلك تشعر بالملل وانخفاض الطاقة." },
-        { axis: 'IE', text: "قبل أن تتحدث في موضوع مهم، تحتاج لترتيب أفكارك داخلياً بدلاً من الارتجال." },
-        { axis: 'IE', text: "تستمتع بكونك محط الأنظار وتستطيع بسهولة لفت انتباه من حولك في الجلسات." },
-        { axis: 'IE', text: "عندما تواجه مشكلة معقدة، الانعزال هو خطوتك الأولى لمحاولة إيجاد حل." },
-        { axis: 'IE', text: "تشعر بأن طاقتك تتجدد وتزداد حماسك كلما زاد عدد الأشخاص من حولك." },
-        { axis: 'IE', text: "تكتفي غالباً بالمراقبة والاستماع في التجمعات، ونادراً ما تبادر باستلام زمام الحديث." },
-        { axis: 'IE', text: "التعرف على شخصيات جديدة وعقليات مختلفة يومياً هو شيء يثير اهتمامك بشدة." },
-        { axis: 'IE', text: "هاتفك غالباً على الوضع الصامت، وتفضل إرسال الرسائل النصية على إجراء المكالمات الصوتية." },
-        { axis: 'NS', text: "عندما تتعلم شيئاً جديداً، تهتم بفهم 'الفكرة العامة' والهدف أولاً قبل الدخول في الخطوات." },
-        { axis: 'NS', text: "تثق بالحقائق الملموسة والأدلة الواضحة أكثر بكثير من الإلهام أو 'الإحساس الداخلي'." },
-        { axis: 'NS', text: "تجد نفسك تسرح كثيراً في خيالات وتتأمل في سيناريوهات مستقبلية قد لا تحدث أبداً." },
-        { axis: 'NS', text: "تفضل النقاشات التي تدور حول أحداث واقعية وتجارب يومية بدلاً من الفلسفة والنظريات." },
-        { axis: 'NS', text: "تستمتع بربط الأفكار المتباعدة واكتشاف الأنماط والمعاني الخفية بين الأشياء." },
-        { axis: 'NS', text: "لديك ذاكرة قوية للتفاصيل الدقيقة في المواقف (مثل الألوان، الأرقام، والكلمات التي قيلت)." },
-        { axis: 'NS', text: "تشعر بالملل الشديد من المهام الروتينية التي لا تتطلب ابتكاراً أو خيالاً جديداً." },
-        { axis: 'NS', text: "تفضل اتباع تعليمات واضحة ومجربة مسبقاً خطوة بخطوة بدلاً من ابتكار طريقتك الخاصة." },
-        { axis: 'NS', text: "عندما تشاهد فيلماً أو تقرأ قصة، تحاول دائماً التنبؤ بالنهاية وتحليل الرموز الخفية." },
-        { axis: 'NS', text: "تميل لأخذ كلام الناس بمعناه الحرفي والمباشر، وتتجنب المبالغة في قراءة ما بين السطور." },
-        { axis: 'NS', text: "غالباً ما تتدفق عليك الأفكار المبتكرة في أوقات غريبة أو عندما لا تكون مركزاً عليها." },
-        { axis: 'NS', text: "تلاحظ فوراً التغييرات البسيطة في محيطك، مثل تغيير ترتيب الأثاث أو قصة شعر شخص ما." },
-        { axis: 'NS', text: "تركيزك ينصب غالباً على 'ما يمكن أن يحدث' مستقبلاً، بدلاً من 'ما يحدث الآن' في الواقع." },
-        { axis: 'NS', text: "في المشاريع المدرسية، تفضل استلام الجانب العملي والتنفيذي بدلاً من العصف الذهني." },
-        { axis: 'NS', text: "تميل لاستخدام الكثير من التشبيهات والمجازات لتبسيط أفكارك للآخرين." },
-        { axis: 'TF', text: "عند اتخاذ قرار صعب، تعتمد على المنطق والتحليل المجرد حتى لو أزعج ذلك بعض الأشخاص." },
-        { axis: 'TF', text: "الحفاظ على الانسجام والسلام بين أفراد المجموعة أهم لديك من إثبات من هو الشخص المُحق." },
-        { axis: 'TF', text: "في النقاشات، تفضل إثبات وجهة نظرك بالأدلة والبراهين، وتستمتع بالجدال الفكري." },
-        { axis: 'TF', text: "تتأثر سريعاً بمزاج من حولك، وتستشعر مشاعرهم حتى لو لم يعبروا عنها بوضوح." },
-        { axis: 'TF', text: "تعتقد أن قول الحقيقة المجردة دائماً أفضل وأهم من المجاملة لتطييب خواطر الناس." },
-        { axis: 'TF', text: "أحياناً تأخذ الانتقاد الموجه لعملك بشكل شخصي، ويؤثر على مشاعرك تجاه من انتقدك." },
-        { axis: 'TF', text: "يسهل عليك فصل عواطفك الشخصية عن الموقف عندما تضطر للحكم على شخص أخطأ." },
-        { axis: 'TF', text: "عندما يمر صديقك بأزمة، تقدم له المواساة والدعم النفسي أولاً قبل اقتراح الحلول." },
-        { axis: 'TF', text: "تقتنع بالكلام المبني على إحصائيات وحقائق أكثر بكثير من الكلام المبني على القيم الإنسانية." },
-        { axis: 'TF', text: "تفكر طويلاً في تأثير قراراتك على مشاعر الآخرين وتحاول دائماً تقليل الأضرار العاطفية." },
-        { axis: 'TF', text: "تزعجك وتستفزك القرارات التي تُتخذ بناءً على العاطفة فقط، وتراها غير عقلانية." },
-        { axis: 'TF', text: "غالباً ما يلجأ إليك الأصدقاء للحصول على الدعم النفسي والشكوى براحة." },
-        { axis: 'TF', text: "تفضل العدل الصارم والمساواة في تطبيق القوانين، وترفض إعطاء استثناءات لأسباب شخصية." },
-        { axis: 'TF', text: "تجد نفسك مستعداً للتضحية ببعض رغباتك الخاصة من أجل إسعاد شخص تحبه وتقدره." },
-        { axis: 'TF', text: "ترى أن الكفاءة وجودة الإنجاز أهم من بناء علاقات ودية وشخصية في بيئة العمل أو الدراسة." },
-        { axis: 'PJ', text: "تشعر براحة نفسية أكبر عندما يكون يومك مخططاً له مسبقاً وتعرف ماذا ستفعل بالتحديد." },
-        { axis: 'PJ', text: "تحب ترك خياراتك مفتوحة، وتفضل المرونة وتغيير خططك في اللحظة الأخيرة." },
-        { axis: 'PJ', text: "لديك قائمة مهام تلتزم بها، وتجد متعة كبيرة في شطب ما أنجزته." },
-        { axis: 'PJ', text: "تنجز مهامك الدراسية ومشاريعك بشكل أفضل وأسرع عندما يقترب الموعد النهائي (تحت الضغط)." },
-        { axis: 'PJ', text: "تشعر بالتوتر والانزعاج الداخلي إذا تأخرت عن موعد محدد ولو لدقائق معدودة." },
-        { axis: 'PJ', text: "مكتبك، غرفتك، أو ملفاتك تميل للعشوائية، وتجد راحتك في هذه 'الفوضى المنظمة'." },
-        { axis: 'PJ', text: "تفضل إنهاء جميع التزاماتك ومسؤولياتك تماماً قبل البدء في الاستمتاع بوقت فراغك." },
-        { axis: 'PJ', text: "لا تمانع في بدء عدة مشاريع أو هوايات في نفس الوقت، حتى لو لم تكمل بعضها." },
-        { axis: 'PJ', text: "تلتزم بالخطط والخطوات وتفضل معرفة ما هو مطلوب منك بدقة لتنفيذه بلا مفاجآت." },
-        { axis: 'PJ', text: "الروتين اليومي المتكرر والصارم يجعلك تشعر بالاختناق، وتحتاج دائماً لكسر الملل." },
-        { axis: 'PJ', text: "ترتب حقيبة سفرك وأغراضك قبل الرحلة بأيام، وتتأكد من عدم نسيان أي تفصيل صغير." },
-        { axis: 'PJ', text: "تتخذ قراراتك اليومية (مثل أين تذهب أو ماذا تأكل) بناءً على مزاجك في تلك اللحظة فقط." },
-        { axis: 'PJ', text: "تعتقد أن الانضباط والالتزام بجدول زمني هو السر الحقيقي وراء أي نجاح." },
-        { axis: 'PJ', text: "قدرتك على التكيف مع المفاجآت والأحداث السريعة أفضل بكثير من قدرتك على التخطيط المستقبلي." },
-        { axis: 'PJ', text: "تفضل الوصول لأهدافك بخطوات مدروسة وثابتة، وتتجنب الارتجال في الأمور المهمة." }
-      ];
+(function () {
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-      function shuffleArrayFixed(arr, seed) {
-        const newArr = [...arr];
-        for (let i = newArr.length - 1; i > 0; i--) {
-          const j = (seed + i) % (i + 1);
-          [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
-        }
-        return newArr;
-      }
-      const questionsByAxis = {
-        IE: rawQuestions.filter(q => q.axis === 'IE'),
-        NS: rawQuestions.filter(q => q.axis === 'NS'),
-        TF: rawQuestions.filter(q => q.axis === 'TF'),
-        PJ: rawQuestions.filter(q => q.axis === 'PJ')
-      };
-      const shuffledIE = shuffleArrayFixed(questionsByAxis.IE, 17);
-      const shuffledNS = shuffleArrayFixed(questionsByAxis.NS, 23);
-      const shuffledTF = shuffleArrayFixed(questionsByAxis.TF, 31);
-      const shuffledPJ = shuffleArrayFixed(questionsByAxis.PJ, 41);
-      let finalQuestions = [];
-      for (let i = 0; i < 15; i++) {
-        finalQuestions.push(shuffledIE[i]);
-        finalQuestions.push(shuffledNS[i]);
-        finalQuestions.push(shuffledTF[i]);
-        finalQuestions.push(shuffledPJ[i]);
-      }
+/* ---------- ثوابت النظام ---------- */
+const AXES = [
+  { id: 'IE', name: 'محور الطاقة', letters: ['I', 'C', 'E'] },
+  { id: 'NS', name: 'محور الإدراك', letters: ['N', 'G', 'S'] },
+  { id: 'TF', name: 'محور القرار', letters: ['F', 'W', 'T'] },
+  { id: 'PJ', name: 'محور الأسلوب', letters: ['P', 'D', 'J'] }
+];
+const LET = { I: 'انطوائي', C: 'متوازن', E: 'اجتماعي', N: 'حدسي', G: 'جامع', S: 'واقعي', F: 'عاطفي', W: 'حكيم', T: 'منطقي', P: 'عفوي', D: 'ديناميكي', J: 'منظم' };
+const GROUPS = {
+  NF: { ar: 'الحالمون', color: '#ff6b9d' }, NW: { ar: 'الوقورون', color: '#9d8cff' }, NT: { ar: 'المفكرون', color: '#4f9cff' },
+  GF: { ar: 'السفراء', color: '#ff9a5a' }, GW: { ar: 'الرواد', color: '#f2c94c' }, GT: { ar: 'الموجهون', color: '#35d0c0' },
+  SF: { ar: 'الرعاة', color: '#ff6b6b' }, SW: { ar: 'الأمناء', color: '#8bd450' }, ST: { ar: 'المتقنون', color: '#9fb4d6' }
+};
+const GORDER = ['NF', 'NW', 'NT', 'GF', 'GW', 'GT', 'SF', 'SW', 'ST'];
+const GSUB = { NF: 'حدسي · عاطفي', NW: 'حدسي · حكيم', NT: 'حدسي · منطقي', GF: 'جامع · عاطفي', GW: 'جامع · حكيم', GT: 'جامع · منطقي', SF: 'واقعي · عاطفي', SW: 'واقعي · حكيم', ST: 'واقعي · منطقي' };
+const DEFAULT_AURA = '#6c8cff';
+const OPT = ['أوافق جداً', 'أوافق', 'أوافق قليلاً', 'محايد', 'أرفض قليلاً', 'أرفض', 'أرفض جداً'];
+const SCORE_MAP = [[3, 0, 0], [2, 1, 0], [1, 2, 0], [0, 3, 0], [0, 2, 1], [0, 1, 2], [0, 0, 3]]; // [القطب المقصود، المتوازن، المقابل]
+const groupOf = code => code[1] + code[2];
 
-      const optionLabels = ['أوافق جداً', 'أوافق', 'أوافق قليلاً', 'محايد', 'أرفض قليلاً', 'أرفض', 'أرفض جداً'];
-      
-      function getPoints(originalIdx) {
-        switch(originalIdx) {
-          case 0: return { A:3, Center:0, B:0 };
-          case 1: return { A:2, Center:1, B:0 };
-          case 2: return { A:1, Center:2, B:0 };
-          case 3: return { A:0, Center:3, B:0 };
-          case 4: return { A:0, Center:2, B:1 };
-          case 5: return { A:0, Center:1, B:2 };
-          case 6: return { A:0, Center:0, B:3 };
-          default: return { A:0, Center:0, B:0 };
-        }
-      }
+/* ---------- ترتيب الأسئلة (ثابت ومتداخل بين المحاور) ---------- */
+function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function seededShuffle(arr, seed) { const r = mulberry(seed), a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const byAxis = {}; AXES.forEach((ax, k) => { byAxis[ax.id] = seededShuffle(QUESTIONS.filter(q => q[0] === ax.id), 101 + k * 17); });
+const ORDERED = [];
+for (let i = 0; i < 15; i++) AXES.forEach(ax => { const q = byAxis[ax.id][i]; ORDERED.push({ axis: q[0], pole: q[1], text: q[2] }); });
+const N = ORDERED.length; // 60
 
-      let currentIndex = 0;
-      let answers = new Array(60).fill(null);
+/* ---------- الحالة والحفظ ---------- */
+const KEY = 'rti.state.v1';
+let answers = new Array(N).fill(null), idx = 0, auto = true, timer = null;
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ a: answers, i: idx, auto: auto })); } catch (e) { /* ignore */ } }
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && Array.isArray(s.a) && s.a.length === N) {
+      answers = s.a.map(v => (Number.isInteger(v) && v >= 0 && v <= 6) ? v : null);
+      idx = Math.min(N - 1, Math.max(0, s.i | 0));
+      if (typeof s.auto === 'boolean') auto = s.auto;
+    }
+  } catch (e) { /* ignore */ }
+}
+const answeredCount = () => answers.filter(a => a !== null).length;
 
-      const homeTab = document.getElementById('homeTab');
-      const testTab = document.getElementById('testTab');
-      const patternsTab = document.getElementById('patternsTab');
-      const tabBtns = document.querySelectorAll('.tab-btn');
-      const startTestBtn = document.getElementById('startTestBtn');
-      const questionText = document.getElementById('questionText');
-      const likertContainer = document.getElementById('likertContainer');
-      const prevBtn = document.getElementById('prevBtn');
-      const nextBtn = document.getElementById('nextBtn');
-      const showResultBtn = document.getElementById('showResultBtn');
-      const progressFill = document.getElementById('progressFill');
-      const currentQDisplay = document.getElementById('current-q-display');
-      const resultModal = document.getElementById('resultModal');
-      const resultCodeSpan = document.getElementById('resultCode');
-      const closeResultBtn = document.getElementById('closeResultBtn');
-      const patternInfoModal = document.getElementById('patternInfoModal');
-      const patternInfoContent = document.getElementById('patternInfoContent');
-      const closePatternModal = document.getElementById('closePatternModalBtn');
+/* ---------- أدوات عامة ---------- */
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2400); }
+function setAura(c) { document.documentElement.style.setProperty('--aura', c || DEFAULT_AURA); }
 
-      function switchTab(tabId) {
-        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-        if (tabId === 'home') homeTab.classList.add('active');
-        if (tabId === 'test') testTab.classList.add('active');
-        if (tabId === 'patterns') patternsTab.classList.add('active');
-        tabBtns.forEach(btn => {
-          btn.classList.remove('active');
-          if (btn.dataset.tab === tabId) btn.classList.add('active');
-        });
-      }
-      tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-      startTestBtn.addEventListener('click', () => switchTab('test'));
+/* ---------- التنقل بين الصفحات ---------- */
+function switchView(name) {
+  ['home', 'test', 'patterns'].forEach(v => $('#view-' + v).classList.toggle('active', v === name));
+  $$('.tab').forEach(b => { const on = b.dataset.go === name; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  if (name === 'test') renderTest();
+  try { history.replaceState(null, '', '#' + name); } catch (e) { /* ignore */ }
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { switchView(g.dataset.go); }
+});
 
-      function renderQuestion() {
-        const q = finalQuestions[currentIndex];
-        questionText.innerText = q.text;
-        let html = `<div class="likert-end">أوافق</div>`;
-        for (let i = 0; i < 7; i++) {
-          const label = optionLabels[i];
-          const isSelected = (answers[currentIndex] === i);
-          html += `
-            <div class="likert-option ${isSelected ? 'selected' : ''}" data-opt="${i}">
-              <div class="likert-circle"></div>
-              <div class="likert-label">${label}</div>
-            </div>
-          `;
-        }
-        html += `<div class="likert-end">أرفض</div>`;
-        likertContainer.innerHTML = html;
-        document.querySelectorAll('.likert-option').forEach(opt => {
-          opt.addEventListener('click', (e) => {
-            const chosen = parseInt(opt.dataset.opt);
-            answers[currentIndex] = chosen;
-            renderQuestion();
-            updateProgressAndNav();
-            checkAllAnswered();
-          });
-        });
-        currentQDisplay.innerText = currentIndex + 1;
-      }
+/* ---------- النوافذ المنبثقة ---------- */
+const modalStack = []; let lastFocus = null;
+function showModal(el, color) {
+  if (color) { el.style.setProperty('--aura', color); setAura(color); }
+  if (!modalStack.length) lastFocus = document.activeElement;
+  el.classList.add('show'); el.setAttribute('aria-hidden', 'false');
+  if (modalStack.indexOf(el) < 0) modalStack.push(el);
+  document.body.classList.add('lock');
+  const box = $('.modal', el); el.scrollTop = 0;
+  setTimeout(() => { const x = $('.x', el); (x || box).focus({ preventScroll: true }); }, 30);
+}
+function closeModal(el) {
+  el.classList.remove('show'); el.setAttribute('aria-hidden', 'true');
+  const i = modalStack.indexOf(el); if (i >= 0) modalStack.splice(i, 1);
+  if (modalStack.length) { const top = modalStack[modalStack.length - 1]; setAura(top.style.getPropertyValue('--aura') || DEFAULT_AURA); }
+  else { setAura(DEFAULT_AURA); document.body.classList.remove('lock'); if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }
+}
+$$('.overlay').forEach(ov => ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) closeModal(ov); }));
+document.addEventListener('keydown', e => {
+  if (modalStack.length) {
+    const top = modalStack[modalStack.length - 1];
+    if (e.key === 'Escape') { e.preventDefault(); closeModal(top); return; }
+    if (e.key === 'Tab') {
+      const f = $$('button,[href],input,[tabindex]:not([tabindex="-1"])', top).filter(n => !n.disabled && n.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === $('.modal', top))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    return;
+  }
+  // اختصارات الأرقام 1-7 داخل الاختبار
+  if ($('#view-test').classList.contains('active') && /^[1-7]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') choose(parseInt(e.key, 10) - 1);
+  }
+});
 
-      function updateProgressAndNav() {
-        const answeredCount = answers.filter(a => a !== null).length;
-        progressFill.style.width = (answeredCount / 60) * 100 + '%';
-        prevBtn.disabled = (currentIndex === 0);
-        nextBtn.disabled = (currentIndex === 59);
-      }
+/* ---------- صفحة الاختبار ---------- */
+function buildLikert() {
+  const box = $('#likert'); let h = '';
+  for (let i = 0; i < 7; i++) {
+    const lab = i === 0 ? '<span class="lk-lab agree">أوافق</span>' : i === 3 ? '<span class="lk-lab">محايد</span>' : i === 6 ? '<span class="lk-lab dis">أرفض</span>' : '<span class="lk-lab"></span>';
+    h += `<div class="lk-cell"><button type="button" class="lk lk${i}" role="radio" aria-checked="false" data-v="${i}" aria-label="${OPT[i]}" title="${OPT[i]}"></button>${lab}</div>`;
+  }
+  box.innerHTML = h;
+  $$('.lk', box).forEach(b => b.addEventListener('click', () => choose(parseInt(b.dataset.v, 10))));
+}
+const arCount = n => n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالان' : (n >= 3 && n <= 10) ? n + ' أسئلة' : n + ' سؤالاً';
+function renderTest() {
+  const q = ORDERED[idx], a = answers[idx];
+  $('#questionText').textContent = q.text;
+  $('#qNum').textContent = 'Q' + String(idx + 1).padStart(2, '0');
+  $('#qNow').textContent = idx + 1;
+  const done = answeredCount(), pct = Math.round(done / N * 100);
+  $('#pct').textContent = pct + '%';
+  $('#barFill').style.width = pct + '%';
+  $('#bar').setAttribute('aria-valuenow', pct);
+  $$('.lk').forEach(b => b.setAttribute('aria-checked', String(parseInt(b.dataset.v, 10) === a)));
+  $('#lkState').innerHTML = a === null ? 'اختر درجة موافقتك من الدوائر أعلاه' : 'اخترت: <b>' + OPT[a] + '</b>';
+  $('#prevBtn').disabled = idx === 0;
+  $('#nextBtn').disabled = idx === N - 1;
+  $('#autoToggle').checked = auto;
+  renderFinish();
+}
+function renderFinish() {
+  const un = answers.map((a, i) => a === null ? i : -1).filter(i => i >= 0), box = $('#finish');
+  if (!un.length) {
+    box.innerHTML = '<p class="fin-ok">أجبت عن جميع الأسئلة. نتيجتك جاهزة!</p><button type="button" class="btn btn-primary btn-lg" id="showResultBtn">عرض نتيجتي</button>';
+    $('#showResultBtn').addEventListener('click', showResult);
+    return;
+  }
+  const chips = un.map(i => `<button type="button" class="chip q-jump" data-i="${i}" aria-label="الانتقال إلى السؤال ${i + 1}">${i + 1}</button>`).join('');
+  if (idx === N - 1) {
+    box.innerHTML = `<div class="fin-warn"><b>وصلت إلى السؤال الأخير</b>، لكن تبقّى <b>${arCount(un.length)}</b> بلا إجابة. لا يمكن عرض النتيجة قبل إكمالها، اضغط على رقم السؤال للانتقال إليه مباشرة:<div class="chips">${chips}</div></div>`;
+  } else if (un.some(i => i < idx)) {
+    const first = un[0];
+    box.innerHTML = `<div class="fin-warn soft">تخطّيت بعض الأسئلة. <button type="button" class="link q-jump" data-i="${first}">اذهب إلى أول سؤال بلا إجابة (${first + 1})</button></div>`;
+  } else box.innerHTML = '';
+  $$('.q-jump', box).forEach(b => b.addEventListener('click', () => go(parseInt(b.dataset.i, 10))));
+}
+function go(n) { clearTimeout(timer); idx = Math.max(0, Math.min(N - 1, n)); save(); renderTest(); }
+function choose(v) {
+  answers[idx] = v; save(); renderTest();
+  if (auto && idx < N - 1) { clearTimeout(timer); const at = idx; timer = setTimeout(() => { if (idx === at) go(idx + 1); }, 250); }
+}
+$('#prevBtn').addEventListener('click', () => go(idx - 1));
+$('#nextBtn').addEventListener('click', () => go(idx + 1));
+$('#autoToggle').addEventListener('change', e => { auto = e.target.checked; save(); });
+$('#resetBtn').addEventListener('click', () => { const c = $('#resetConfirm'); c.hidden = !c.hidden; if (!c.hidden) $('#resetNo').focus(); });
+$('#resetNo').addEventListener('click', () => { $('#resetConfirm').hidden = true; });
+$('#resetYes').addEventListener('click', resetAll);
+function resetAll() {
+  clearTimeout(timer); answers = new Array(N).fill(null); idx = 0; save();
+  $('#resetConfirm').hidden = true; renderTest(); updateStartLabel(); toast('تم مسح الإجابات. ابدأ من جديد!'); window.scrollTo({ top: 0 });
+}
+function updateStartLabel() { const d = answeredCount(); $('#startTestBtn').textContent = d > 0 && d < N ? `تابع الاختبار (${d}/${N})` : d === N ? 'عرض اختبارك' : 'ابدأ الاختبار'; }
+$('#startTestBtn').addEventListener('click', () => switchView('test'));
 
-      function checkAllAnswered() {
-        const allAnswered = answers.every(a => a !== null);
-        showResultBtn.style.display = allAnswered ? 'block' : 'none';
-      }
+/* ---------- حساب النتيجة ---------- */
+function largestRemainder(vals, total) {
+  const raw = vals.map(v => v / total * 100), fl = raw.map(Math.floor); let rest = 100 - fl.reduce((a, b) => a + b, 0);
+  raw.map((r, i) => [r - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rest > 0) { fl[i]++; rest--; } });
+  return fl;
+}
+function computeResult() {
+  const sc = {}; AXES.forEach(ax => { sc[ax.id] = { [ax.letters[0]]: 0, [ax.letters[1]]: 0, [ax.letters[2]]: 0 }; });
+  ORDERED.forEach((q, i) => {
+    const a = answers[i]; if (a === null) return;
+    const L = AXES.find(x => x.id === q.axis).letters, opp = q.pole === L[0] ? L[2] : L[0], p = SCORE_MAP[a];
+    sc[q.axis][q.pole] += p[0]; sc[q.axis][L[1]] += p[1]; sc[q.axis][opp] += p[2];
+  });
+  let code = ''; const axes = AXES.map(ax => {
+    const L = ax.letters, v = L.map(l => sc[ax.id][l]), total = v[0] + v[1] + v[2] || 1;
+    let dom = L[1];
+    if (v[0] > v[1] && v[0] > v[2]) dom = L[0]; else if (v[2] > v[1] && v[2] > v[0]) dom = L[2];
+    code += dom;
+    return { ax, L, pct: largestRemainder(v, total), dom };
+  });
+  const g = groupOf(code);
+  return { code, axes, gkey: g, group: GROUPS[g], p: PATTERNS[code] };
+}
 
-      prevBtn.addEventListener('click', () => {
-        if (currentIndex > 0) { currentIndex--; renderQuestion(); updateProgressAndNav(); }
-      });
-      nextBtn.addEventListener('click', () => {
-        if (currentIndex < 59) { currentIndex++; renderQuestion(); updateProgressAndNav(); }
-      });
+/* ---------- نافذة تفاصيل النمط ---------- */
+function openPattern(code) {
+  const p = PATTERNS[code]; if (!p) return;
+  const g = groupOf(code), grp = GROUPS[g];
+  const lets = code.split('').map(l => `<div class="let"><b>${l}</b><span>${LET[l]}</span></div>`).join('');
+  const traits = p[2].map(t => { const k = t.indexOf(' – '); return k > 0 ? `<li><b>${esc(t.slice(0, k))}</b>${esc(t.slice(k + 3))}</li>` : `<li>${esc(t)}</li>`; }).join('');
+  const env = p[3].split('دراسياً:'); const work = env[0].replace(/^\s*عملياً:\s*/, '').trim(), study = (env[1] || '').trim();
+  $('#patternBody').innerHTML = `<div class="m-center"><div class="m-kicker">بطاقة النمط</div><div class="m-code">${code}</div><h2 class="m-name" id="pName">${esc(p[0])}</h2><div class="m-en">${esc(p[1])}</div><div class="badge"><b>${g}</b> ${esc(grp.ar)}</div></div>
+  <div class="m-sec"><h3>المحاور الأربعة</h3><div class="lets" dir="ltr">${lets}</div></div>
+  <div class="m-sec"><h3>ثلاث صفات رئيسية</h3><ul class="tr">${traits}</ul></div>
+  <div class="m-sec"><h3>البيئة العملية والدراسية</h3><div class="env"><div><b>عملياً</b>${esc(work)}</div>${study ? `<div><b>دراسياً</b>${esc(study)}</div>` : ''}</div></div>`;
+  showModal($('#patternInfoModal'), grp.color);
+}
 
-      function calculateFinalCode() {
-        const scores = { IE: { A:0, Center:0, B:0 }, NS: { A:0, Center:0, B:0 }, TF: { A:0, Center:0, B:0 }, PJ: { A:0, Center:0, B:0 } };
-        for (let i = 0; i < finalQuestions.length; i++) {
-          const ans = answers[i];
-          if (ans === null) continue;
-          const points = getPoints(ans);
-          const axis = finalQuestions[i].axis;
-          scores[axis].A += points.A;
-          scores[axis].Center += points.Center;
-          scores[axis].B += points.B;
-        }
-        const getDominant = (obj, letters) => {
-          const { A, Center, B } = obj;
-          if (Center > A && Center > B) return letters.Center;
-          if (A > Center && A > B) return letters.A;
-          if (B > Center && B > A) return letters.B;
-          if (A === Center && Center >= B) return letters.Center;
-          if (B === Center && Center >= A) return letters.Center;
-          return letters.Center;
-        };
-        const map = { IE: { A:'I', Center:'C', B:'E' }, NS: { A:'N', Center:'G', B:'S' }, TF: { A:'T', Center:'W', B:'F' }, PJ: { A:'P', Center:'D', B:'J' } };
-        return getDominant(scores.IE, map.IE) + getDominant(scores.NS, map.NS) + getDominant(scores.TF, map.TF) + getDominant(scores.PJ, map.PJ);
-      }
+/* ---------- شاشة النتيجة ---------- */
+let lastRes = null;
+function showResult() {
+  if (answers.some(a => a === null)) { go(answers.indexOf(null)); toast('أجب عن كل الأسئلة أولاً'); return; }
+  const r = computeResult(); lastRes = r;
+  const lets = r.code.split('').map(l => `<div class="let"><b>${l}</b><span>${LET[l]}</span></div>`).join('');
+  const bars = r.axes.map(a => {
+    const domI = a.L.indexOf(a.dom);
+    const segs = a.pct.map((p, i) => `<i class="${i === domI ? 'dom' : ''}" data-w="${p}"></i>`).join('');
+    const labs = a.L.map((l, i) => `<span class="${i === domI ? 'dom' : ''}">${l} ${a.pct[i]}%</span>`).join('');
+    return `<div class="ax"><div class="ax-top"><span>${a.ax.name}</span><b>${a.dom} · ${a.pct[domI]}%</b></div><div class="rbar" role="img" aria-label="${a.ax.name}: ${a.L.map((l, i) => LET[l] + ' ' + a.pct[i] + '%').join('، ')}">${segs}</div><div class="rlab">${labs}</div></div>`;
+  }).join('');
+  const traits = r.p[2].map(t => { const k = t.indexOf(' – '); return k > 0 ? `<li><b>${esc(t.slice(0, k))}</b>${esc(t.slice(k + 3))}</li>` : `<li>${esc(t)}</li>`; }).join('');
+  $('#resultBody').innerHTML = `<div class="m-center"><div class="m-kicker">نتيجتك في RTI</div><div class="m-code">${r.code}</div><h2 class="m-name">${esc(r.p[0])}</h2><div class="m-en">${esc(r.p[1])}</div><div class="badge"><b>${r.gkey}</b> ${esc(r.group.ar)}</div></div>
+  <div class="m-sec"><h3>أحرف نمطك</h3><div class="lets" dir="ltr">${lets}</div></div>
+  <div class="m-sec"><h3>موقعك الدقيق على المحاور</h3>${bars}</div>
+  <div class="m-sec"><h3>صفاتك الرئيسية</h3><ul class="tr">${traits}</ul></div>
+  <div class="acts">
+    <button type="button" class="btn btn-primary wide" id="saveImgBtn">حفظ بطاقة نتيجتي كصورة</button>
+    <button type="button" class="btn" id="copyBtn">نسخ النتيجة كنص</button>
+    <button type="button" class="btn" id="detailsBtn">بطاقة التفاصيل الكاملة</button>
+    <button type="button" class="btn wide" id="retakeBtn">إعادة الاختبار</button>
+  </div>
+  <div class="prev-wrap" id="prevWrap" hidden></div>`;
+  $('#saveImgBtn').addEventListener('click', saveImage);
+  $('#copyBtn').addEventListener('click', copyResult);
+  $('#detailsBtn').addEventListener('click', () => openPattern(r.code));
+  $('#retakeBtn').addEventListener('click', () => { closeModal($('#resultModal')); switchView('test'); const c = $('#resetConfirm'); c.hidden = false; $('#resetNo').focus(); });
+  showModal($('#resultModal'), r.group.color);
+  requestAnimationFrame(() => requestAnimationFrame(() => $$('#resultBody .rbar i').forEach(i => { i.style.width = i.dataset.w + '%'; })));
+}
 
-      showResultBtn.addEventListener('click', () => {
-        resultCodeSpan.innerText = calculateFinalCode();
-        resultModal.classList.add('show');
-      });
-      closeResultBtn.addEventListener('click', () => resultModal.classList.remove('show'));
-      resultModal.addEventListener('click', (e) => { if (e.target === resultModal) resultModal.classList.remove('show'); });
+/* ---------- نسخ النتيجة ---------- */
+function resultText(r) {
+  const lines = r.axes.map(a => a.ax.name + ': ' + a.L.map((l, i) => l + ' ' + a.pct[i] + '%').join(' · '));
+  let url = ''; try { if (/^https?:/.test(location.href)) url = '\n' + location.href.split('#')[0]; } catch (e) { /* ignore */ }
+  return `نتيجتي في Rama's Type Indicator (RTI)\n${r.code} — ${r.p[0]} (${r.p[1]})\nالمجموعة: ${r.gkey} ${r.group.ar}\n\n${lines.join('\n')}\n\nجرّب الاختبار وشاركنا نمطك على تيك توك @rti_140${url}`;
+}
+function copyResult() {
+  if (!lastRes) return; const text = resultText(lastRes);
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-999px;opacity:0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { /* ignore */ } ta.remove(); toast(ok ? 'تم نسخ النتيجة' : 'تعذّر النسخ، انسخ النص يدوياً'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('تم نسخ النتيجة'), fallback); else fallback();
+}
 
-      // ----------------------------- بيانات الأنماط الكاملة (81 نمط) -----------------------------
-      const patternsDetails = {
-        "INTJ": { nameAr: "المهندس", nameEn: "The Architect", axes: "I (انطوائي) + N (حدسي) + T (منطقي) + J (منظم)", traits: ["استباقي صامت – يرى الفجوات قبل أن تتسع، ويبني الجسور قبل أن يحتاجها أحد.", "مستغنٍ بذاته – لا يحتاج إلى مصادقة خارجية لخطته، يكفيه تماسكها المنطقي.", "حاد الإحباط – ينفد صبره بسرعة ممن لا يستوعبون ما يراه واضحاً كالشمس."], environment: "عملياً: بيئات هادئة تسمح بالتفكير العميق، مهام معقدة تتطلب تخطيطاً استراتيجياً، يبرز في القطاعات العلمية والهندسية والإدارية العليا. دراسياً: يتفوق في الهندسة المعمارية، الفيزياء، الرياضيات، الفلسفة، علوم الحاسوب." },
-        "INTD": { nameAr: "المبرهن", nameEn: "The Prover", axes: "I (انطوائي) + N (حدسي) + T (منطقي) + D (ديناميكي)", traits: ["مرن بلا تخلٍّ – يغير الأدوات لا الأهداف، ويلف الطريق لا يغير الوجهة.", "هادئ البرهان – لا يجادل، بل يقدم الأدلة بهدوء، ويرى أن النتائج كافية للإقناع.", "متزن في الصدمات – عندما تتعطل الخطة، لا ينهار، بل يعيد حساباته بصمت ويبدأ من حيث توقف."], environment: "عملياً: بيئات سريعة التغيير، شركات ناشئة، إدارة مشاريع متغيرة، مجالات تتطلب تحديثاً مستمراً. دراسياً: الهندسة التطبيقية، إدارة الأعمال، الاقتصاد، العلوم التجريبية." },
-        "INTP": { nameAr: "المنطقي", nameEn: "The Logician", axes: "I (انطوائي) + N (حدسي) + T (منطقي) + P (عفوي)", traits: ["مفكك البنى – لا يرى الشيء ككتلة، بل يفركه إلى مكوناته المنطقية الأولية.", "متسامح مع التناقض – يستطيع حمل فكرتين متضادتين دون ارتباك، منتظراً اكتمال الصورة.", "سئم الروتين بسرعة – يمل من التكرار أسرع مما يمل غيره، ويحتاج إلى تحدٍ فكري دائم."], environment: "عملياً: بيئة بحثية حرة، مراكز بحث، جامعات، مختبرات ابتكار. دراسياً: الفلسفة، الرياضيات، الفيزياء النظرية، علوم الحاسوب (النظرية)، اللغويات." },
-        "INWJ": { nameAr: "السديد", nameEn: "The Sound", axes: "I (انطوائي) + N (حدسي) + W (حكيم) + J (منظم)", traits: ["سديد الرأي قليل الخطأ – أحكامه أشبه بالمعادلات الرياضية، نادراً ما تخونه حدسه وحكمته.", "ثقيل الصمت عميق الحضور – لا يتحدث كثيراً، لكن كلماته تبقى في الذاكرة طويلاً.", "يتحمل مسؤولية قراراته – لا يلقي باللوم على الظروف، يرى أن كل اختيار كان نتيجة رؤيته الكاملة."], environment: "عملياً: تخطيط استراتيجي، استشارات إدارية، مجالات أكاديمية. دراسياً: الفلسفة، علم النفس، الإدارة الاستراتيجية، الدراسات الإنسانية." },
-        "INWD": { nameAr: "الوقور", nameEn: "The Dignified", axes: "I (انطوائي) + N (حدسي) + W (حكيم) + D (ديناميكي)", traits: ["وقور بلا تكلف – يحترمه الناس لأنه لا يطلب الاحترام، بل يستحقه بهدوئه وعدله.", "يملك خطة ب وأخرى وج – يخطط للمستقبل لكنه لا يتعلق بسيناريو واحد، فيتأقلم بسرعة.", "لا يخسر بوصلته في العاصفة – مهما تغيرت الظروف، يعرف من هو وأين يريد أن يصل."], environment: "عملياً: إدارة مشاريع معقدة، بيئات غير مستقرة تتطلب تفكيراً حكيماً وتكيفاً سريعاً. دراسياً: إدارة الأزمات، العلاقات الدولية، الدراسات المستقبلية، الإدارة العامة." },
-        "INWP": { nameAr: "المتأمل", nameEn: "The Contemplative", axes: "I (انطوائي) + N (حدسي) + W (حكيم) + P (عفوي)", traits: ["يتأمل الأشياء حتى تبوح بأسرارها – يغوص في الأفكار طويلاً، ويخرج بجوهر لم يره غيره.", "لا يحب أن يُستعجل – يحتاج إلى وقت ليتخمر في ذهنه الفكرة، والضغط يفسد إنتاجه.", "يتقبل الضياع كجزء من الرحلة – لا يخاف من أن يضل الطريق، فكل درب يعلمه شيئاً."], environment: "عملياً: عمل إبداعي وبحثي لا يتطلب التزاماً يومياً صارماً (كتابة، بحث أكاديمي، استشارات مستقلة). دراسياً: الفلسفة، الفنون، الأدب، الدراسات التأملية." },
-        "INFJ": { nameAr: "الملهم", nameEn: "The Inspirer", axes: "I (انطوائي) + N (حدسي) + F (عاطفي) + J (منظم)", traits: ["يلهم من حوله دون أن يقصد – حضوره وحده يغير الناس، كأنه مرآة ترى أفضل ما فيهم.", "يرى ما لا يراه الآخرون في الأشخاص – يكتشف المواهب الخفية والقدرات الكامنة التي لا يراها صاحبها.", "يحمل أماني العالم على كتفيه – يشعر بمسؤولية تجاه الإنسانية، وقد يرهق نفسه سعياً لإصلاح ما لا يستطيع إصلاحه."], environment: "عملياً: عمل يساعد فيه الآخرين ويحقق قيمه، بيئة داعمة ذات رسالة إنسانية. دراسياً: علم النفس، الفلسفة، الأدب، الخدمة الاجتماعية، الإرشاد النفسي." },
-        "INFD": { nameAr: "المكافح", nameEn: "The Striver", axes: "I (انطوائي) + N (حدسي) + F (عاطفي) + D (ديناميكي)", traits: ["يكافح ولا يستسلم – يواجه الصعاب بهدوء، ويعيد المحاولة من زاوية مختلفة إن لزم.", "يجمع بين الحلم والواقعية – يحلم بعالم أفضل، لكنه يعرف أن الطريق يحتاج إلى خطوات عملية.", "يراعي مشاعر الآخرين دون أن يضيع نفسه – يتعاطف لكنه يحافظ على حدوده، وهو نادر."], environment: "عملياً: مجالات المساعدة الإنسانية المرنة (الإغاثة، العمل الاجتماعي الميداني، الاستشارات الأسرية). دراسياً: العمل الإنساني الميداني، إدارة الأزمات، الإرشاد النفسي التطبيقي." },
-        "INFP": { nameAr: "الحالم", nameEn: "The Dreamer", axes: "I (انطوائي) + N (حدسي) + F (عاطفي) + P (عفوي)", traits: ["يحلم بعالم أكثر جمالاً – يعيش في داخله عالماً مثالياً، وقد يصطدم بالواقع القاسي.", "مخلص لقيمه لدرجة التعصب أحياناً – لا يتنازل عن مبادئه، حتى لو كلفه ذلك خسائر.", "يتجنب الصراع ويتألم من النقد – حساس جداً، وقد ينسحب بدلاً من أن يواجه."], environment: "عملياً: عمل إبداعي يعبر عن القيم، بيئة داعمة غير تنافسية. دراسياً: الفنون، الأدب، الموسيقى، التصميم، الفلسفة، العلوم الإنسانية." },
-        "CNTJ": { nameAr: "الاستراتيجي", nameEn: "The Strategist", axes: "C (متوازن) + N (حدسي) + T (منطقي) + J (منظم)", traits: ["ثنائي الحضور – يستطيع الغوص في العزلة للتخطيط، ثم الظهور كقائد كاريزمي بسلاسة.", "واضح لا يبهر – يرى البعد الثالث في المشكلات، لكنه يشرحه ببساطة للفريق.", "لا يُستفز بسهولة – هادئ الأعصاب لأنه كان متوقعاً لكل الاحتمالات."], environment: "عملياً: مناصب قيادية عليا، تخطيط استراتيجي، إدارة شركات، استشارات. دراسياً: إدارة الأعمال، الاقتصاد، العلوم السياسية، الهندسة الإدارية." },
-        "CNTD": { nameAr: "المُصحح", nameEn: "The Corrector", axes: "C (متوازن) + N (حدسي) + T (منطقي) + D (ديناميكي)", traits: ["يصوب دون أن يهدم – يعدل الأخطاء بلطف، كطبيب يعيد تثبيت عظم دون أن يشعر المريض بالألم.", "يحمل خريطة وبوصلة – يخطط بالتفصيل، لكنه لا يتردد في الالتفاف إذا سد الطريق.", "سريع الكشف – يرى مواضع الخلل في أي نظام بمجرد مراقبته لفترة قصيرة."], environment: "عملياً: بيئات سريعة التغيير، إدارة مشاريع معقدة، شركات استشارية. دراسياً: إدارة المشاريع، الهندسة، تقنية المعلومات." },
-        "CNTP": { nameAr: "المنسق", nameEn: "The Coordinator", axes: "C (متوازن) + N (حدسي) + T (منطقي) + P (عفوي)", traits: ["جسر بين العوالم – يترجم أفكار الحدسيين إلى لغة الواقعيين، ويقدم عمق المفكرين بشكل مبسط.", "فضولي منفتح – يسبح في بحر الأفكار، لكنه يعود إلى الشاطئ ليشارك ما وجد.", "يتوه بجمالية – قد يضيع بين فكرة وأخرى، لكن عودته دائماً بتحفة فكرية."], environment: "عملياً: عمل جماعي في جلسات العصف الذهني، فرق البحث والتطوير، تنسيق بين الأقسام. دراسياً: إدارة الابتكار، التسويق، الإعلام، التصميم." },
-        "CNWJ": { nameAr: "الرزين", nameEn: "The Composed", axes: "C (متوازن) + N (حدسي) + W (حكيم) + J (منظم)", traits: ["لا يستفز ولا يفاجأ – يتوقع تقلبات الحياة، فيبقى هادئاً حتى في اللحظات الصعبة.", "رزين كالشيخ وحاضر كالرفيق – يلهم الثقة لأنه يجمع بين الحكمة والدفء.", "يخطط للحياة ولا يعيشها عشوائياً – لا يترك أموره للصدفة، لكنه لا يفرض خطته على الآخرين."], environment: "عملياً: قيادة فرق عمل، تطوير استراتيجيات، أدوار استشارية. دراسياً: إدارة الأعمال، القيادة، علم النفس التنظيمي، الدراسات الاستراتيجية." },
-        "CNWD": { nameAr: "المُنصف", nameEn: "The Equitable", axes: "C (متوازن) + N (حدسي) + W (حكيم) + D (ديناميكي)", traits: ["يرى أكثر من وجه لكل حقيقة – يستمع للجميع، ويعرف أن كل طرف عنده جزء من الصواب.", "يحكم بالعدل لا بالهوى – لا يميل لصديق على حساب غريب، ولا لقريب على حساب بعيد.", "يغير موقفه إن ظهر له دليل أقوى – لا يتعصب لرأيه، ويتقبل التصحيح بسهولة."], environment: "عملياً: قيادة في بيئات متغيرة ومعقدة (إدارة أزمات، استشارات دولية، فرق متعددة الثقافات). دراسياً: القانون الدولي، العلاقات الدولية، الوساطة وحل النزاعات، الإدارة العامة." },
-        "CNWP": { nameAr: "الساكن", nameEn: "The Tranquil", axes: "C (متوازن) + N (حدسي) + W (حكيم) + P (عفوي)", traits: ["ساكن كالبحيرة في يوم لا ريح فيه – هدوءه ينعكس على من حوله، فيشعرون بالطمأنينة بقربه.", "يتقبل الحياة كما تأتي – لا يقاوم التغيير، بل يسبح مع التيار بهدوء وثقة.", "يملك نافذة مفتوحة على كل الاحتمالات – لا يغلق باباً قبل أن يدخل منه آخر، فيبقى مرناً."], environment: "عملياً: مجالات إبداعية تتطلب تفاعلاً بشرياً معتدلاً (إعلام، كتابة، استشارات حرة). دراسياً: الصحافة، الإعلام، الدراسات الثقافية، الفنون." },
-        "CNFJ": { nameAr: "المرشد", nameEn: "The Guide", axes: "C (متوازن) + N (حدسي) + F (عاطفي) + J (منظم)", traits: ["مرشد حكيم لا يفرض إرشاده – يقدم النصيحة لمن يطلبها، وينتظر حتى ينضج السائل ليتقبلها.", "يجمع بين العمق العاطفي والتنظيم المنهجي – يخطط لرعاية الآخرين بعناية، لا بشكل عشوائي.", "يقرأ نفوس من يرشدهم – يعرف متى يحتاج الشخص إلى كلمة تشجيع، ومتى يحتاج إلى صمت."], environment: "عملياً: إرشاد، قيادة ملهمة، تدريب، منظمات غير حكومية، إدارة فرق إنسانية. دراسياً: الإرشاد النفسي، علم النفس التنظيمي، التدريب، إدارة الموارد البشرية." },
-        "CNFD": { nameAr: "المتزن", nameEn: "The Balanced", axes: "C (متوازن) + N (حدسي) + F (عاطفي) + D (ديناميكي)", traits: ["متزن لا يغرق في المثالية – يحلم لكنه لا يضيع في الأحلام، ويعرف متى ينزل إلى الأرض.", "مرن في تطبيق قيمه – لا يتشدد، ويرى أن الظروف تغير الأحكام.", "يستمع للجميع ثم يقرر بقلبه – يأخذ آراء الآخرين، لكن قراره النهائي مبني على قيمه."], environment: "عملياً: عمل إنساني ميداني، استشارات أسرية، تنمية بشرية، إدارة مشاريع اجتماعية. دراسياً: التنمية البشرية، إدارة المشاريع الاجتماعية، علم النفس التطبيقي." },
-        "CNFP": { nameAr: "المتناغم", nameEn: "The Harmonious", axes: "C (متوازن) + N (حدسي) + F (عاطفي) + P (عفوي)", traits: ["ينسجم مع كل من حوله – كالماء يأخذ شكل الإناء، يحبه الناس لأنه لا يصطدم بهم.", "يعبر عن مشاعره بصدق ورشاقة – لا يكبت، لكنه لا ينفجر، بل يعبر بأسلوب يلامس القلوب.", "يكره النزاع ويتجنبه – قد يتنازل عن حقه ليعيد الهدوء، فيُستغل أحياناً."], environment: "عملياً: مجالات إبداعية تفاعلية (فنون مسرحية، إعلام، كتابة إبداعية، فرق تطوير محتوى). دراسياً: الفنون الأدائية، الإعلام، الموسيقى، التصميم الجرافيكي، الدراسات الثقافية." },
-        "ENTJ": { nameAr: "القائد", nameEn: "The Leader", axes: "E (اجتماعي) + N (حدسي) + T (منطقي) + J (منظم)", traits: ["لا يعرف التوقف – يرى الهدف كالشمس في كبد السماء، ويمشي نحوه دون أن يلتفت.", "يوقد الآخرين – يحرك في الفريق طاقة لا يعرفون أنهم يمتلكونها، ويدفعهم للإنجاز.", "قاسٍ بالضرورة – لا يتسامح مع التراخي، ويرى أن الحزم أحياناً هو أوجه صور الرحمة."], environment: "عملياً: بيئات تنافسية، قيادة فرق، إدارة مشاريع كبرى، مناصب عليا. دراسياً: إدارة الأعمال، القانون، العلوم السياسية، الهندسة." },
-        "ENTD": { nameAr: "المنفذ", nameEn: "The Executor", axes: "E (اجتماعي) + N (حدسي) + T (منطقي) + D (ديناميكي)", traits: ["يقود من المقدمة والوسط – يوجه الفريق من الأمام، لكنه يتراجع ليدفع من الخلف حين يحتاج الأمر.", "يعيد توجيه السفينة دون ذعر – يغير المسار بهدوء، وكأنه كان مخططاً من البداية.", "سريع الاستجابة – لا ينتظر تعليمات جديدة، بل يقرأ المتغيرات ويتصرف فوراً."], environment: "عملياً: إدارة أزمات، قيادة في بيئات متغيرة، شركات ناشئة. دراسياً: إدارة العمليات، اللوجستيات، الهندسة الصناعية، ريادة الأعمال." },
-        "ENTP": { nameAr: "المبتكر", nameEn: "The Innovator", axes: "E (اجتماعي) + N (حدسي) + T (منطقي) + P (عفوي)", traits: ["محامي الشيطان الطبيعي – يرى الثغرة حيث يرى الآخرون البنيان، ويستمتع بفضحها.", "يولد الأفكار كالمصنع – لا يجف لديه نبع الاحتمالات، لكنه يمل من تنفيذها سريعاً.", "لا يؤمن بجدار – بالنسبة له، كل مشكلة لها باب خلفي، وكل قاعدة لها استثناء ذكي."], environment: "عملياً: بيئة حرة تسمح بالتجريب والابتكار، فرق متعددة التخصصات، شركات ناشئة، مراكز بحث. دراسياً: الذكاء الاصطناعي، التصميم، الفلسفة، التسويق الرقمي." },
-        "ENWJ": { nameAr: "المُبيِّن", nameEn: "The Clarifier", axes: "E (اجتماعي) + N (حدسي) + W (حكيم) + J (منظم)", traits: ["يوضح الرؤى لمن لا يرونها – يبسّط الأفكار المعقدة دون أن يفقد عمقها، فيفهمها الجميع.", "قائد لا يأمر بل يشرح – يقنع فريقه بأهمية الرحلة، فيتبعونه بشغف.", "ينظم الأحلام لتصير خطوات – يأخذ الأفكار الكبيرة ويحولها إلى مهام يومية واضحة."], environment: "عملياً: قيادة في مؤسسات كبرى، إدارة فرق إبداعية، مناصب دبلوماسية. دراسياً: العلاقات العامة، الدبلوماسية، إدارة الاتصال، القيادة." },
-        "ENWD": { nameAr: "الدبلوماسي", nameEn: "The Diplomat", axes: "E (اجتماعي) + N (حدسي) + W (حكيم) + D (ديناميكي)", traits: ["يحل النزاع دون أن يشعر أحد بحل – يتدخل بلطف، فيظن الطرفان أنهما توصلا للحل بأنفسهما.", "يتكيف مع كل ثقافة وكل شخص – يغير أسلوبه دون أن يفقد جوهره، فيصبح صديقاً للجميع.", "يحافظ على تحالفات متعددة – يستطيع أن يكون صديقاً لطرفين متنازعين، ويبقي الثقة معهما."], environment: "عملياً: قيادة فرق في بيئات سريعة التغيير، إدارة مشاريع طموحة، تطوير تنظيمي. دراسياً: التفاوض، الدبلوماسية، إدارة النزاعات، العلاقات الدولية." },
-        "ENWP": { nameAr: "البليغ", nameEn: "The Eloquent", axes: "E (اجتماعي) + N (حدسي) + W (حكيم) + P (عفوي)", traits: ["كلماته تلامس القلوب قبل العقول – يختار العبارات التي تبقى في الذاكرة، وتغير النفوس.", "يشرح الفكرة بطريقة كأنها ملكك أنت – تجعله حكمته يشعر كل فرد أن الكلام موجه إليه شخصياً.", "يبدع تحت الضغط وبلا تحضير – أفضل خطبه تأتي ارتجالاً، وكأن الإلهام ينزل عليه في اللحظة."], environment: "عملياً: مجالات إبداعية تتطلب تفاعلاً مع الجمهور (إعلام، تسويق، تنظيم فعاليات). دراسياً: الإعلام، الخطابة، التسويق، الفنون الأدائية." },
-        "ENFJ": { nameAr: "المُربي", nameEn: "The Educator", axes: "E (اجتماعي) + N (حدسي) + F (عاطفي) + J (منظم)", traits: ["مربي بالفطرة، يرى إمكاناتك قبل أن تراها – يدفعك لتكون أفضل، ويؤمن بك أكثر من إيمانك بنفسك.", "يؤثر في الناس بكاريزميته النادرة – يملك حضوراً يجعلك تريد أن تستمع له وتتبعه.", "يضع توقعات عالية على نفسه وعلى غيره – قد يحترق لأنه يريد إنقاذ الجميع."], environment: "عملياً: قيادة فرق، تدريب، تعليم، تنمية بشرية، منظمات غير حكومية، إدارة مؤسسات تعليمية. دراسياً: التربية، التعليم، علم النفس التربوي، القيادة، التدريب." },
-        "ENFD": { nameAr: "القدوة", nameEn: "The Role Model", axes: "E (اجتماعي) + N (حدسي) + F (عاطفي) + D (ديناميكي)", traits: ["قدوة يُحتذى بها بلا تكلف – يفعل الصواب لأنه يؤمن به، فيقلده الناس طواعية.", "يُلهم بالقدوة لا بالكلام – لا يخطب كثيراً، لكن أفعاله أعلى صوتاً من أي خطاب.", "يغير مساره دون أن يفقد ثقة الفريق – يتكيف بسلاسة، ويأخذ الجميع معه في التغيير."], environment: "عملياً: قيادة فرق في بيئات متغيرة، إدارة مشاريع إنسانية، تدريب تنفيذي، منظمات دولية. دراسياً: القيادة التنفيذية، إدارة التغيير، علم النفس القيادي، التدريب المتقدم." },
-        "ENFP": { nameAr: "المُحفِّز", nameEn: "The Motivator", axes: "E (اجتماعي) + N (حدسي) + F (عاطفي) + P (عفوي)", traits: ["يُشعل الحماس في القلوب – يكفي أن يتحدث ليشعر من حوله بأن المستحيل ممكن.", "يرى الاحتمالات الجميلة في كل موقف – حتى في الفشل يجد درساً وفرصة جديدة.", "يبدأ مشاريع كثيرة ولا يكملها – يمل بسرعة، ويحتاج إلى من يساعده في المتابعة."], environment: "عملياً: مجالات إبداعية، تسويق، إعلام، ريادة أعمال، فرق الابتكار. دراسياً: التسويق، الإعلام، ريادة الأعمال، الفنون الإبداعية، الاتصال الجماهيري." },
-        "IGTJ": { nameAr: "الفاصل", nameEn: "The Arbiter", axes: "I (انطوائي) + G (جامع) + T (منطقي) + J (منظم)", traits: ["حكيم لا يخطئ – يجمع بين رؤية الحالم وعين المهندس، فيرى ما سيكون وما هو كائن معاً.", "بطيء الحسم متقنه – لا يتخذ قراراً حتى يقلب كل الاحتمالات، لكنه لا يتراجع بعده أبداً.", "صامت بحضور ثقيل – لا يتحدث كثيراً، لكن حين يتكلم يشعر الجميع بأنه كان معهم في الغرفة طوال الوقت."], environment: "عملياً: بيئات هادئة منظمة، تخطيط طويل المدى، إدارة مشاريع كبرى. دراسياً: الهندسة، التخطيط العمراني، إدارة المشاريع، الاقتصاد." },
-        "IGTD": { nameAr: "المثابر", nameEn: "The Perseverant", axes: "I (انطوائي) + G (جامع) + T (منطقي) + D (ديناميكي)", traits: ["يملك خريطة وطرقاً بديلة – يخطط للمسار لكنه يعدله فوراً إذا ظهر عائق، دون أن يضيع الوقت في التحسر.", "صامد كالصخر – لا يهتز أمام الانتكاسات، لأن ثقته في منهجه لا في الظروف.", "يتحمل الغموض – لا يحتاج إلى رؤية النهاية ليمشي، يكفيه أن يعرف الاتجاه."], environment: "عملياً: مشاريع تتطلب تخطيطاً دقيقاً مع تكيف سريع (إدارة مشاريع تقنية، بحث علمي تطبيقي). دراسياً: الهندسة الميكانيكية، علوم الحاسوب، إدارة المشاريع." },
-        "IGTP": { nameAr: "الفاحص", nameEn: "The Examiner", axes: "I (انطوائي) + G (جامع) + T (منطقي) + P (عفوي)", traits: ["يدقق بلا ملل – يفحص كل شيء بعين لا تكتفي بالسطح، كأنه يبحث عن عيب خفي في تحفة فنية.", "يحب التجريب أكثر من النتيجة – رحلة الاكتشاف عنده ألذ من الوصول، لذا قد يضيع في التفاصيل.", "فضولي غير منظم – سؤاله الدائم 'ماذا لو جربنا العكس؟' يفتح آفاقاً لكنه قد يشتت مساره."], environment: "عملياً: بيئة حرة غير تقليدية، مختبرات ابتكار، عمل ميداني. دراسياً: العلوم التجريبية، الهندسة المعمارية، الفنون التطبيقية، التقنية." },
-        "IGWJ": { nameAr: "المعتمد", nameEn: "The Reliable", axes: "I (انطوائي) + G (جامع) + W (حكيم) + J (منظم)", traits: ["يعتمد عليه كالجبل – لا يخلف وعداً، ولا يتأخر عن مهمة، ولا يخذل من ائتمنه.", "يجمع بين الحلم والعمل – يرى المستقبل بعينيه، لكنه يبني أساساته بيديه.", "ثقيل الحركة خفيف النتائج – يبدو بطيئاً في التخطيط، لكن إنجازه يفاجئ الجميع."], environment: "عملياً: تخطيط استراتيجي، إدارة مشاريع معقدة، مجالات أكاديمية. دراسياً: الهندسة، التخطيط العمراني، البحث العلمي، الإدارة." },
-        "IGWD": { nameAr: "الواثق", nameEn: "The Confident", axes: "I (انطوائي) + G (جامع) + W (حكيم) + D (ديناميكي)", traits: ["واثق من قدرته على التعلم – لا يخاف من الجديد، فهو يعرف أنه سيتقنه بمجرد أن يلمسه.", "لا يهتز عندما تتغير المعطيات – يعدل خططه بهدوء، وكأن التغيير جزء من الخطة الأصلية.", "يتخذ القرارات المصيرية وحده – يستشير لكنه لا يحمل غيره تبعات قراراته."], environment: "عملياً: إدارة مشاريع تتطلب تخطيطاً دقيقاً مع احتمالية تغيير المسار (بحث علمي تطبيقي، استشارات إدارية). دراسياً: العلوم التطبيقية، الهندسة، إدارة المشاريع، الدراسات المستقبلية." },
-        "IGWP": { nameAr: "الراصد", nameEn: "The Observer", axes: "I (انطوائي) + G (جامع) + W (حكيم) + P (عفوي)", traits: ["يرى ما لا يراه غيره – يلتقط الإشارات الخفية، ويقرأ النوايا قبل أن تعلن.", "لا يتدخل إلا بعد أن يتأكد – يفضل أن يكون مراقباً صامتاً، ولا يتحرك حتى تتكامل الصورة.", "يحتفظ بملاحظاته لنفسه غالباً – لا يشارك بكل ما يراه، فيبدو غامضاً لمن حوله."], environment: "عملياً: مجالات إبداعية وفكرية تسمح بالمرونة (كتابة، فنون، بحث حر). دراسياً: الأنثروبولوجيا، علم الاجتماع، الفلسفة، الدراسات البينية." },
-        "IGFJ": { nameAr: "الصادق", nameEn: "The Truthful", axes: "I (انطوائي) + G (جامع) + F (عاطفي) + J (منظم)", traits: ["صادق حتى لو كلفه ذلك – لا يجامل على حساب الحقيقة، ولا يقول إلا ما يعتقد.", "يخدم من يحب بانتظام – يخطط لرعاية أسرته وأصدقائه، ويهتم بتفاصيل احتياجاتهم.", "يصدقه الناس قبل أن يتكلم – سمعته في الصدق تسبقه، فيثقون به دون دليل."], environment: "عملياً: مجالات إنسانية تتطلب تنظيماً (إدارة جمعيات خيرية، تنظيم فعاليات اجتماعية، إدارة رعاية صحية). دراسياً: الخدمة الاجتماعية، إدارة المنظمات غير الربحية، الصحة العامة، الإدارة الصحية." },
-        "IGFD": { nameAr: "المؤازر", nameEn: "The Supporter", axes: "I (انطوائي) + G (جامع) + F (عاطفي) + D (ديناميكي)", traits: ["يؤازر دون أن ينتظر مقابل – يعطي من وقته وجهده، ويسعد برؤية الآخرين بخير.", "يتكيف مع احتياجات من يساعدهم – يغير أسلوب دعمه حسب الشخص والموقف.", "خير سند في الأوقات الصعبة – لا يهرب عندما تشتد الظروف، بل يقف بجانب من يحتاجه."], environment: "عملياً: مشاريع إنسانية تتطلب تخطيطاً مع قدرة على التكيف (إغاثة ميدانية، تنسيق برامج تنمية). دراسياً: إدارة المشاريع الإنسانية، الإغاثة والتنمية، العمل الاجتماعي الميداني." },
-        "IGFP": { nameAr: "المتعاطف", nameEn: "The Compassionate", axes: "I (انطوائي) + G (جامع) + F (عاطفي) + P (عفوي)", traits: ["يشعر بآلام الآخرين كأنها آلامه – يبكي مع الباكين، ويضحك مع الضاحكين، تعاطفه حقيقي وعميق.", "يساعد بعفوية دون تخطيط – يرى حاجة فيقدم يد العون دون أن يفكر طويلاً.", "قد يرهقه التعاطف فينسى نفسه – يستهلك عاطفياً، ويحتاج إلى وقت لوحده ليعيد شحن طاقته."], environment: "عملياً: مجالات إبداعية إنسانية (فنون مجتمعية، عمل تطوعي ميداني، تدريب حر). دراسياً: الفنون المجتمعية، العمل التطوعي، الإرشاد النفسي غير التقليدي، الدراسات الإنسانية." },
-        "CGTJ": { nameAr: "المؤسس", nameEn: "The Founder", axes: "C (متوازن) + G (جامع) + T (منطقي) + J (منظم)", traits: ["يؤسس ثم يختفي – يبني الهيكل ويضع الأسس، ثم ينسحب ليرى الفريق يعمل بمفرده.", "يرى الجزء والكل معاً – لا تشغله الشجرة عن الغابة، ولا الغابة عن تفاصيل الجذع.", "يتحدث بلغة كل فريق – يستطيع أن يشرح الرؤية للمهندس كما يشرحها للإداري، بطلاقة تبعث الثقة."], environment: "عملياً: تأسيس مشاريع جديدة، إدارة فرق ناشئة، حاضنات أعمال. دراسياً: إدارة الأعمال، ريادة الأعمال، الاقتصاد، الهندسة الإدارية." },
-        "CGTD": { nameAr: "المدير", nameEn: "The Manager", axes: "C (متوازن) + G (جامع) + T (منطقي) + D (ديناميكي)", traits: ["يدير بالثقة لا بالخوف – يثق في فريقهم، لكنه يتابع بهدوء، ويصحح بهدوء.", "يحول الأزمات إلى فرص – يرى في كل عائق درساً، وفي كل فشل إعادة تموضع.", "لا تشغله الخطة عن الهدف – يغير الأدوات دون تردد، ولا يتعلق بطريق معين."], environment: "عملياً: إدارة مشاريع كبرى، استشارات استراتيجية، مناصب قيادية عليا. دراسياً: إدارة الأعمال، الإدارة العامة، الهندسة الصناعية، اللوجستيات." },
-        "CGTP": { nameAr: "المدقق", nameEn: "The Auditor", axes: "C (متوازن) + G (جامع) + T (منطقي) + P (عفوي)", traits: ["يكتشف الثغرات كالمتخصص – يمر على أي نظام، وتراه عيناه كالأشعة السينية.", "متجول بين الأقسام – لا يحب البقاء في مكان واحد، فيجمع خبرات متفرقة.", "صريح بأدب – يقول الحقيقة لكن بأسلوب لا يجرح، وكأنه يقرأ تقريراً موضوعياً لا يخصه."], environment: "عملياً: بيئات إبداعية، بحث متعدد التخصصات، شركات ناشئة، تدقيق ومراجعة. دراسياً: المحاسبة، التدقيق، العلوم المالية، المجالات متعددة التخصصات." },
-        "CGWJ": { nameAr: "القيادي", nameEn: "The Leading Figure", axes: "C (متوازن) + G (جامع) + W (حكيم) + J (منظم)", traits: ["يقود من الخلف تارة ومن الأمام تارة – يقرأ الموقف ويعرف متى يتقدم ومتى يفسح المجال لغيره.", "يرى الصورة الكبيرة والتفاصيل الدقيقة معاً – لا تشغله الرؤية عن الخطوات، ولا الخطوات عن الرؤية.", "يُلهم الثقة في كل من يعمل معه – يشعر الفريق بالأمان تحت قيادته، لأنه عادل وحكيم."], environment: "عملياً: مناصب قيادية عليا، إدارة فرق متعددة التخصصات، تخطيط استراتيجي رفيع. دراسياً: القيادة، إدارة الأعمال، الدراسات التنفيذية، الهندسة الإدارية." },
-        "CGWD": { nameAr: "المعتدل", nameEn: "The Moderate", axes: "C (متوازن) + G (جامع) + W (حكيم) + D (ديناميكي)", traits: ["لا يميل إلى طرف – يرى أن الحكمة في الوسط، وأن التطرف خطأ في كل شيء.", "يتكيف مع أي بيئة دون أن يفقد هويته – يبقى هو نفسه في المجلس الرسمي وفي الجلسة العائلية.", "يوزن الأمور بميزان دقيق – لا يغفل عن المنطق ولا عن المشاعر، فيصل إلى حلول ترضي الجميع."], environment: "عملياً: بيئات شديدة التغير والتعقيد (إدارة أزمات، قيادة في منظمات دولية، استشارات استراتيجية). دراسياً: إدارة الأزمات، الدراسات المستقبلية، العلاقات الدولية، الاستراتيجيات المعقدة." },
-        "CGWP": { nameAr: "المُبصِر", nameEn: "The Insightful", axes: "C (متوازن) + G (جامع) + W (حكيم) + P (عفوي)", traits: ["يرى الجوهر قبل الصورة – ينفذ إلى لب الأشياء بسرعة، ويعرف ما يخفى خلف المظاهر.", "يملك حدساً نادراً في قراءة النتائج – يتوقع ما سيحدث بدقة، كأنه يعيش المستقبل قبل أن يأتي.", "لا يحب أن يُحشر في قالب – يفضل الحرية في التفكير والعمل، ويشعر بالاختناق في الروتين."], environment: "عملياً: مجالات إبداعية تتطلب تفاعلاً بشرياً معتدلاً (إعلام، تسويق إبداعي، استشارات حرة). دراسياً: التسويق الاستراتيجي، الإعلام، الدراسات الثقافية، الفنون." },
-        "CGFJ": { nameAr: "المُصلح", nameEn: "The Reformer", axes: "C (متوازن) + G (جامع) + F (عاطفي) + J (منظم)", traits: ["يرى الخلل في النظام ويخطط لإصلاحه – لا يكتفي بالنقد، بل يضع خطة عمل للتغيير.", "يجمع بين حرارة العاطفة وبرودة التنظيم – يحب الناس ويخطط لمصلحتهم بمنهجية.", "يستطيع قيادة التغيير دون أن يُكره أحداً – يقنع بفعالية، ويأخذ الجميع معه في رحلة الإصلاح."], environment: "عملياً: مناصب قيادية في منظمات غير حكومية، إدارة فرق إنسانية، تنسيق برامج تنموية، تنمية مجتمعية. دراسياً: التنمية المجتمعية، إدارة المنظمات غير الربحية، السياسات الاجتماعية، الإصلاح المؤسسي." },
-        "CGFD": { nameAr: "المسالم", nameEn: "The Peaceful", axes: "C (متوازن) + G (جامع) + F (عاطفي) + D (ديناميكي)", traits: ["يكره النزاع ويتجنبه بذكاء – يجد طرقاً مبتكرة لتهدئة الأجواء دون أن يتنازل عن جوهره.", "يجمع بين الفرقاء دون أن يتعب – لديه موهبة في صنع السلام، كأنه يمتلك عصا سحرية.", "يبقى هادئاً في قلب العاصفة – لا ينفعل، فيشعر الجميع بالأمان بقربه."], environment: "عملياً: بيئات إنسانية متغيرة (إدارة مشاريع دولية، تنسيق برامج لاجئين، منظمات إنسانية عبر الحدود). دراسياً: حل النزاعات، السلام الدولي، الدراسات الإنسانية، العلاقات بين الثقافات." },
-        "CGFP": { nameAr: "الودود", nameEn: "The Affectionate", axes: "C (متوازن) + G (جامع) + F (عاطفي) + P (عفوي)", traits: ["ودوده يفتح القلوب – يدخل إلى أي مكان فيصبح صديقاً للجميع خلال دقائق.", "يجيد الاستماع بصدق – لا ينتظر دوره ليتكلم، بل ينصت كأن ما تقوله هو أهم شيء في العالم.", "يحب الناس ويحبونه – يكاد لا يخلق عدواً، فالجميع يشعر بالراحة معه."], environment: "عملياً: مجالات إنسانية إبداعية (إعلام مجتمعي، فنون تفاعلية، استشارات حرة في قضايا اجتماعية). دراسياً: الإعلام المجتمعي، الفنون التفاعلية، العلاقات العامة، التنمية المحلية." },
-        "EGTJ": { nameAr: "الوالي", nameEn: "The Governor", axes: "E (اجتماعي) + G (جامع) + T (منطقي) + J (منظم)", traits: ["يحكم بالعدل لا بالهوى – يضع القوانين ويطبقها على نفسه قبل الآخرين.", "يجمع الفريق على رؤية – يستطيع أن يقنع المتفرقين بأن مصلحتهم في الوحدة.", "صارم لكنه محبوب – يحترمه الجميع لأنهم يعرفون أنه لا يطلب إلا ما يفعله أولاً."], environment: "عملياً: إدارة فرق، مشاريع كبرى، قطاع الأعمال، مناصب حكومية عليا. دراسياً: الإدارة العامة، العلوم السياسية، القانون، الهندسة." },
-        "EGTD": { nameAr: "الفعال", nameEn: "The Effective", axes: "E (اجتماعي) + G (جامع) + T (منطقي) + D (ديناميكي)", traits: ["سريع كالبرق، حكيم كالشيخ – يقرأ الموقف في لحظة، ويتخذ قراراً كان غيره يحتاج ساعات ليصل إليه.", "يغير التكتيك دون أن يلاحظ الفريق – يقود بثبات، لكنه يلتف حول العوائق بمهارة.", "يؤثر بالحضور لا بالكلام – يكفيه أن يكون موجوداً ليشعر الفريق بالأمان، لأنه حل المشكلات قبل أن تظهر."], environment: "عملياً: إدارة مشاريع معقدة، قيادة في شركات تقنية، استشارات، بيئات دولية. دراسياً: إدارة الأعمال الدولية، الهندسة الإدارية، تقنية المعلومات." },
-        "EGTP": { nameAr: "الملهم", nameEn: "The Inspirer", axes: "E (اجتماعي) + G (جامع) + T (منطقي) + P (عفوي)", traits: ["يشعل الحماس بلا موعد – كلماته تترك أثراً، ورؤيته تفتح شهية العمل.", "لا يحب التفاصيل الصغيرة – يرى الجبل ولا يرى الحصى، يحتاج من يتبعه ليتولى الدقة.", "متقلب الأهواء بإيجابية – ينتقل من فكرة لأخرى كالنحلة، لكنه يترك وراءه عسلاً."], environment: "عملياً: ورش عمل إبداعية، فرق ابتكار، ريادة أعمال، إعلام وتحفيز. دراسياً: التسويق، الإعلام، التصميم، ريادة الأعمال." },
-        "EGWJ": { nameAr: "الرائد", nameEn: "The Pioneer", axes: "E (اجتماعي) + G (جامع) + W (حكيم) + J (منظم)", traits: ["يسبق الجميع إلى المجهول – لا يخاف من الدخول إلى مناطق لم يسبقه إليها أحد، ويأخذ الآخرين معه.", "يحول الرؤية إلى حركة جماعية – لا يبقي الفكرة حبيسة رأسه، بل يصنع منها فريقاً ومشروعاً.", "يؤسس أنظمة تدوم – لا يبني مؤقتاً، بل يضع أسساً متينة تستمر بعده."], environment: "عملياً: قيادة في مؤسسات كبرى، إدارة مشاريع ضخمة، مجالات دبلوماسية ومنظمات دولية. دراسياً: ريادة الأعمال، القيادة الاستراتيجية، إدارة الابتكار، العلاقات الدولية." },
-        "EGWD": { nameAr: "المؤثر", nameEn: "The Influencer", axes: "E (اجتماعي) + G (جامع) + W (حكيم) + D (ديناميكي)", traits: ["يغير في الناس دون أن يشعروا – كلماته وأفعاله تترك أثراً عميقاً، دون أن يكون متطفلاً.", "يجمع بين القوة واللين – يستطيع أن يكون حازماً في المبادئ، مرناً في الأساليب.", "يتكيف مع كل جمهور – يقرأ غرفة كاملة في دقائق، ويعرف كيف يخاطب كل شخص بما يناسبه."], environment: "عملياً: قيادة مشاريع معقدة في بيئات غير مستقرة (منظمات دولية، شركات تقنية ناشئة، إدارة تحول مؤسسي). دراسياً: إدارة التغيير، القيادة التحويلية، التسويق المؤثر، الاتصال الاستراتيجي." },
-        "EGWP": { nameAr: "المتكلم", nameEn: "The Speaker", axes: "E (اجتماعي) + G (جامع) + W (حكيم) + P (عفوي)", traits: ["يتحدث فيحيا الحلم – لا يصف المستقبل فقط، بل يجعلك تعيش فيه بنشوة.", "يرتجل كأنه يقرأ من كتاب – لا يحتاج إلى تحضير مسبق، فالحكمة والبلاغة عنده فطريتان.", "يشعل الحماس ثم يتركهم – يلهم الجمهور، لكنه قد لا يتابع التفاصيل بعد انتهاء الحدث."], environment: "عملياً: مجالات إبداعية تفاعلية (إعلام، تنظيم فعاليات، تسويق ابتكاري، تدريب). دراسياً: الإعلام، الخطابة، المسرح، التسويق." },
-        "EGFJ": { nameAr: "السفير", nameEn: "The Ambassador", axes: "E (اجتماعي) + G (جامع) + F (عاطفي) + J (منظم)", traits: ["يمثل مجموعته بأفضل صورة – سفير حقيقي، ينقل صورة مشرقة عن فريقه أو قضيته.", "يجمع بين الدبلوماسية والصدق – لا يكذب لكنه يختار الكلمات المناسبة لتمرير الرسالة.", "يبني جسوراً بين الثقافات – يستطيع التقريب بين أطراف متباعدة، فيصبح وسيطاً ناجحاً."], environment: "عملياً: قيادة منظمات إنسانية، إدارة مستشفيات، تنظيم حملات مجتمعية، مؤسسات تعليمية كبرى. دراسياً: العلاقات الدولية، الدبلوماسية، إدارة المنظمات غير الحكومية، الاتصال الجماهيري." },
-        "EGFD": { nameAr: "الناشط", nameEn: "The Activist", axes: "E (اجتماعي) + G (جامع) + F (عاطفي) + D (ديناميكي)", traits: ["يتحرك في الميدان ولا ينتظر – يرى ظلماً فيتحرك فوراً، لا ينتظر تعليمات ولا تصاريح.", "يجيد التعامل مع الأزمات المفاجئة – في الكوارث، تجده أول الحاضرين وأكثرهم فعالية.", "يغير التكتيكات لكن لا يغير القضية – يلتف حول العوائق بذكاء، لكنه لا يتخلى عن هدفه."], environment: "عملياً: إدارة مشاريع إنسانية في مناطق نزاع أو كوارث، قيادة فرق إغاثة، منظمات دولية. دراسياً: النشاط السياسي، العمل الإغاثي، حقوق الإنسان، إدارة الكوارث." },
-        "EGFP": { nameAr: "الاجتماعي", nameEn: "The Social", axes: "E (اجتماعي) + G (جامع) + F (عاطفي) + P (عفوي)", traits: ["يضيء الغرفة بمجرد دخوله – حضورة يرفع الطاقة، ويجعل الناس أكثر سعادة.", "يعرف الجميع ويعرفه الجميع – شبكة علاقاته واسعة جداً، وهو فخر أي فريق.", "يبدأ مبادرات اجتماعية رائعة لكنه ينسى متابعتها – عنده ألف فكرة لفعالية، لكن يحتاج من يكملها."], environment: "عملياً: مجالات إنسانية تفاعلية (تنظيم فعاليات خيرية، توعية مجتمعية، إعلام إنساني). دراسياً: تنظيم الفعاليات، العلاقات العامة، الإعلام المجتمعي، العمل التطوعي." },
-        "ISTJ": { nameAr: "المفتش", nameEn: "The Inspector", axes: "I (انطوائي) + S (واقعي) + T (منطقي) + J (منظم)", traits: ["دقيق لا يخطئ – كأن عينيه مجهر، وذاكرته أرشيف لا يضيع شيئاً.", "ملتزم كالعهد – إذا قال سأفعل، فكأن الأمر قد حدث. يصدقه الجميع قبل أن يبدأ.", "يتحمل أكثر من طاقته – لا يطلب المساعدة حتى ينكسر، لأنه يرى أن المسؤولية وحدها."], environment: "عملياً: بيئات مستقرة ومنظمة، مهام واضحة، مجالات إدارية ومحاسبة وقانون. دراسياً: المحاسبة، القانون، الإدارة العامة، الهندسة التقليدية." },
-        "ISTD": { nameAr: "المنضبط", nameEn: "The Disciplined", axes: "I (انطوائي) + S (واقعي) + T (منطقي) + D (ديناميكي)", traits: ["منضبط بلا جمود – يلتزم بالقواعد حتى تصبح عادة، لكنه يتجاوزها إذا لزم المصلحة.", "يتكيف دون ضجيج – يتغير مع الظروف بهدوء، ولا يشتكي من تعديل الخطة.", "عمود فقري للفريق – لا يظهر كثيراً، لكن الفريق ينهار إذا غاب."], environment: "عملياً: بيئات تتطلب دقة عالية مع إمكانية تغييرات (إدارة مشاريع، عمليات لوجستية). دراسياً: اللوجستيات، إدارة سلسلة التوريد، الهندسة الصناعية." },
-        "ISTP": { nameAr: "الحرفي", nameEn: "The Artisan", axes: "I (انطوائي) + S (واقعي) + T (منطقي) + P (عفوي)", traits: ["تقرأ يده ما لا تقرأه عين غيره – يكفي أن يلمس الآلة ليعرف مرضها، وكأنه يسمع نبضها.", "بطل اللحظة الطارئة – في الأزمات، يصبح أسرع وأهدأ، وكأنه خُلق لتلك اللحظة.", "يتعلم بالتفكيك – لا يقرأ التعليمات، بل يفكك الشيء ويعيد تركيبه، وهكذا يتقنه."], environment: "عملياً: عمل ميداني وتطبيقي، مجالات حرفية وتقنية. دراسياً: التعليم المهني، الهندسة الميكانيكية، صيانة الأجهزة، الرياضات العملية." },
-        "ISWJ": { nameAr: "الأمين", nameEn: "The Trustworthy", axes: "I (انطوائي) + S (واقعي) + W (حكيم) + J (منظم)", traits: ["أمين كاليد الأمينة – لا يخون سراً، ولا يفرط بأمانة، ولا يضيع حقاً.", "يذكر التفاصيل الصغيرة التي تنسى – يتذكر أعياد الميلاد، المواعيد، والاحتياجات الصغيرة لمن حوله.", "يخدم بصمت دون انتظار شكر – لا يطلب التقدير، لكنه يشعر بالألم حين لا يراه أحد."], environment: "عملياً: مجالات تتطلب دقة واهتماماً بالتفاصيل مع التعامل مع الناس (تمريض، محاسبة، إدارة مكتبية). دراسياً: المحاسبة، التمريض، الإدارة المكتبية، الخدمة الاجتماعية." },
-        "ISWD": { nameAr: "الثابت", nameEn: "The Steadfast", axes: "I (انطوائي) + S (واقعي) + W (حكيم) + D (ديناميكي)", traits: ["ثابت على المبادئ مرن في الأسلوب – لا يتنازل عن قيمه، لكنه يغير طريقته حسب الموقف.", "صامد في الأزمات – لا ينهار تحت الضغط، ويجد طريقة ليكمل哪怕 كان الطريق صعباً.", "لا يطلب المساعدة إلا نادراً – يعتمد على نفسه، لكنه لا يرفض يداً تمتد إليه."], environment: "عملياً: بيئات تتطلب دقة مع احتمالية تغيير الخطط (إدارة مشاريع صغيرة، تنسيق إداري). دراسياً: إدارة المشاريع، الخدمة الاجتماعية الميدانية، الإدارة الصحية." },
-        "ISWP": { nameAr: "الزاهد", nameEn: "The Ascetic", axes: "I (انطوائي) + S (واقعي) + W (حكيم) + P (عفوي)", traits: ["زاهد لا يطمع، قنوع لا يسأل – يكتفي بالقليل، ويعطي الكثير، ولا ينتظر مقابلاً.", "يعيش اللحظة بوعي وهدوء – لا يعلق بالماضي ولا يقلق من المستقبل، بل يستمتع بما هو كائن.", "يحب الجمال البسيط – يرى الجمال في التفاصيل الصغيرة: ضوء القمر، رائحة المطر، ابتسامة طفل."], environment: "عملياً: مجالات تتطلب تفاعلاً بشرياً ومرونة (ضيافة، خدمة عملاء، عمل تطوعي). دراسياً: الخدمة الاجتماعية، التمريض، الفلسفة، العمل الإنساني." },
-        "ISFJ": { nameAr: "الحامي", nameEn: "The Protector", axes: "I (انطوائي) + S (واقعي) + F (عاطفي) + J (منظم)", traits: ["يحمي من يحب بكل ما يملك – جدار حماية بشري، لا يسمح لأذى أن يصل إلى أهله.", "يتذكر كل التفاصيل الصغيرة – لا ينسى عيد ميلاد، ولا دواء يحتاجه مريض، ولا موعداً مهماً.", "يخدم بصمت ويحترق في صمت – لا يطلب مساعدة، وقد يهمل نفسه ليرعى غيره."], environment: "عملياً: مجالات تتطلب رعاية واهتماماً بالتفاصيل (تمريض، تعليم، إدارة مكتبية، خدمة اجتماعية). دراسياً: التمريض، التعليم الابتدائي، الخدمة الاجتماعية، الإدارة المكتبية، المكتبات." },
-        "ISFD": { nameAr: "الأصيل", nameEn: "The Authentic", axes: "I (انطوائي) + S (واقعي) + F (عاطفي) + D (ديناميكي)", traits: ["أصيل لا يتصنع – صادق في مشاعره، واضح في نيته، لا يحاول أن يكون ما ليس عليه.", "يرعى الآخرين بمرونة – يغير أسلوب رعايته حسب احتياجات كل شخص.", "يقف بجانب أهله في السراء والضراء – لا يتخلى عنهم في الأوقات الصعبة."], environment: "عملياً: بيئات تتطلب رعاية مع احتمالية تغيير الخطط (تمريض طوارئ، تنسيق إداري في بيئة ديناميكية). دراسياً: التمريض السريري، إدارة الرعاية الصحية، الخدمة الاجتماعية الميدانية." },
-        "ISFP": { nameAr: "الفنان", nameEn: "The Artist", axes: "I (انطوائي) + S (واقعي) + F (عاطفي) + P (عفوي)", traits: ["يرى الجمال حيث لا يراه غيره – يكتشف تفاصيل جميلة في الأشياء العادية، ويحولها إلى فن.", "يعبر عن مشاعره بلون أو نغمة أو حركة – عندما يعجز الكلام، يتحدث فنه.", "يعيش اللحظة بصدق – لا يحب التخطيط للمستقبل، ويفضل أن يأخذ كل يوم كما يأتي."], environment: "عملياً: عمل إبداعي يسمح بالتعبير عن النفس (رسم، تصميم، موسيقى، عمل في الطبيعة). دراسياً: الفنون الجميلة، التصميم الجرافيكي، الموسيقى، التصوير الفوتوغرافي، فنون الطهي." },
-        "CSTJ": { nameAr: "الإداري", nameEn: "The Administrator", axes: "C (متوازن) + S (واقعي) + T (منطقي) + J (منظم)", traits: ["يدير الوقت والناس معاً – ينظم المهام ويتعامل مع البشر بذكاء، فيرضى الجميع.", "محايد كالميزان – لا يحابي، ولا يظلم، يوزع المسؤوليات بالعدل.", "حاضر في التفاصيل – لا تفوته واجب، ولا يغفل عن مهمة، كأن عينيه في كل مكان."], environment: "عملياً: مناصب إشرافية تتطلب تنظيماً وتواصلاً (مدير فرع، مشرف فريق، منسق إداري). دراسياً: الإدارة، الموارد البشرية، المحاسبة، العلوم الإدارية." },
-        "CSTD": { nameAr: "المراقب", nameEn: "The Supervisor", axes: "C (متوازن) + S (واقعي) + T (منطقي) + D (ديناميكي)", traits: ["يراقب من بعيد ويتدخل من قريب – يتابع أداء الفريق بحرية، لكنه يظهر في اللحظة الحاسمة.", "لا يثقل على أحد – يتكيف مع إيقاع كل موظف، فيعطي مساحة ولا يضغط بلا داع.", "يحافظ على الجودة تحت الضغط – حتى في أسرع الظروف، لا يتنازل عن المعايير."], environment: "عملياً: إدارة مشاريع متوسطة، منسق لوجستي، مشرف إنتاج في بيئات متغيرة. دراسياً: إدارة الإنتاج، مراقبة الجودة، الهندسة الصناعية." },
-        "CSTP": { nameAr: "الفني", nameEn: "The Technical", axes: "C (متوازن) + S (واقعي) + T (منطقي) + P (عفوي)", traits: ["يده حل سريع – أي عطل تقني، يكفي أن يمر عليه ليصلحه، كأن لديه عصا سحرية.", "يتنقل بين المهام بسلاسة – يبدأ مشروعاً، يتركه، يعود إليه، ولا يختل عليه الأمر.", "يتعلم بالتجريب لا بالقراءة – يفضل الضغط على الأزرار ليرى ماذا يحدث، على قراءة الدليل."], environment: "عملياً: عمل تقني يتنوع بين المهام (فني صيانة متنقل، منسق فعاليات، مدرب رياضات عملية). دراسياً: التعليم التقني، صيانة الحاسوب، الكهرباء، الرياضات التطبيقية." },
-        "CSWJ": { nameAr: "الموجّه", nameEn: "The Guide", axes: "C (متوازن) + S (واقعي) + W (حكيم) + J (منظم)", traits: ["يرشد بلطف ولا يفرض – يضعك على الطريق ثم يتركك تمشي، لكنه يبقى قريباً في حال احتجته.", "يجمع بين الخبرة والتواضع – يعرف الكثير لكنه لا يتعالى، فيحبه الناس ويستمعون له.", "ينظم حياة غيره دون أن يشعروا – يدبر الأمور من خلف الكواليس، فيجد الجميع كل شيء جاهزاً."], environment: "عملياً: مناصب إشرافية تتطلب تنظيماً وتواصلاً (مشرف فريق، منسق إداري، مرشد مهني). دراسياً: الإرشاد النفسي، الموارد البشرية، التدريب، الإدارة." },
-        "CSWD": { nameAr: "المُيسِّر", nameEn: "The Facilitator", axes: "C (متوازن) + S (واقعي) + W (حكيم) + D (ديناميكي)", traits: ["يسهل الأمور للجميع – يزيل العوائق، ويبسط الإجراءات، ويجعل المهام الصعبة تبدو سهلة.", "يتكيف مع إيقاع كل فرد – لا يفرض سرعته، بل يمشي مع الفريق بخطواتهم.", "يخطط ثم يعدل ثم يخطط – لا يتشبث بخطة جامدة، بل يعيد ترتيب الأوراق باستمرار."], environment: "عملياً: إدارة مشاريع متوسطة، تنسيق لوجستي، بيئات تتطلب تواصلاً مع فرق متعددة. دراسياً: إدارة الفعاليات، اللوجستيات، إدارة العمليات، التدريب." },
-        "CSWP": { nameAr: "المساند", nameEn: "The Supporter", axes: "C (متوازن) + S (واقعي) + W (حكيم) + P (عفوي)", traits: ["يسند دون أن يثقل – يدعمك من الخلف، ولا ينتظر منك أن تشكره.", "يملأ الفجوات بهدوء – يرى النقص فيعمل على سده، دون أن يلفت انتباه أحد.", "يحب الحرية في تقديم المساعدة – لا يحب أن يطلب منه المساعدة، بل يفضل أن يبادر بها متى رأى الحاجة."], environment: "عملياً: مجالات الخدمة أو الحرف التي تتطلب تنقلاً (فني خدمات، منسق فعاليات، مدرب عملي). دراسياً: الخدمات الاجتماعية، التمريض، التدريب التقني، الإدارة الميدانية." },
-        "CSFJ": { nameAr: "المضيف", nameEn: "The Host", axes: "C (متوازن) + S (واقعي) + F (عاطفي) + J (منظم)", traits: ["مضيف لا يُضاهى – يجعل ضيوفه يشعرون كأنهم في بيتهم، ويهتم بأدق التفاصيل.", "يجمع بين الدفء والنظام – منزل مرتب، طعام شهي، واستقبال حار، كل في مكانه.", "يخطط للفعاليات ببراعة – لا تفوته جزئية، والضيوف لا يشعرون بجهد التخطيط خلف الكواليس."], environment: "عملياً: مناصب إشرافية في مجالات الرعاية (مشرف تمريض، منسق خدمات اجتماعية، مدير قسم في مدرسة). دراسياً: إدارة الضيافة، إدارة الفعاليات، الخدمة الاجتماعية الإدارية، إدارة المرافق." },
-        "CSFD": { nameAr: "المُعمِّر", nameEn: "The Developer", axes: "C (متوازن) + S (واقعي) + F (عاطفي) + D (ديناميكي)", traits: ["يُعمّر ويبني ويدعم النمو – يرى الإمكانات في الأشخاص والأماكن، ويعمل على تطويرها.", "يخطط بعناية ويتكيف بحكمة – يضع خططاً للرعاية لكنه يعدلها عند الحاجة.", "يبني علاقات طويلة الأمد – لا يترك الناس بعد أن يبدأ في رعايتهم، بل يبقى معهم."], environment: "عملياً: إدارة مشاريع رعاية صحية، تنسيق برامج دعم اجتماعي، فرق إنسانية متعددة. دراسياً: تطوير المجتمعات، إدارة المشاريع التنموية، الصحة العامة، إدارة المرافق." },
-        "CSFP": { nameAr: "اللبق", nameEn: "The Tactful", axes: "C (متوازن) + S (واقعي) + F (عاطفي) + P (عفوي)", traits: ["يلبَق في كلماته فيحب – يختار العبارات التي لا تجرح، حتى عندما يقول الحق.", "يتنقل بين المجالس بسلاسة – يعرف كيف يتحدث مع الطفل كما يعرف كيف يخاطب الحكيم.", "يخلق جواً من الرقي أينما حل – حضوره يرفع من ذوق المكان."], environment: "عملياً: مجالات فنية تتطلب تفاعلاً مع الجمهور بشكل معتدل (معارض فنية، تصميم داخلي، تدريب فنون). دراسياً: التصميم الداخلي، تنظيم المعارض، الفنون التطبيقية، العلاقات العامة." },
-        "ESTJ": { nameAr: "المشرف", nameEn: "The Overseer", axes: "E (اجتماعي) + S (واقعي) + T (منطقي) + J (منظم)", traits: ["ينظم الفوضى بيد من حديد – يضع القواعد ويطبقها، فلا مجال للفوضى في نطاقه.", "يتوقع الأفضل من الجميع – يدفع فريقه للتميز، ولا يتسامح مع الإهمال.", "يحمي فريقه من الخارج – إذا تعرض فريقه لهجوم، كان درعهم وسيفهم معاً."], environment: "عملياً: إدارة عليا، إدارة شركات، مجالات عسكرية، قضاء. دراسياً: إدارة الأعمال، القانون، العلوم العسكرية، الإدارة العامة." },
-        "ESTD": { nameAr: "العملي", nameEn: "The Practical", axes: "E (اجتماعي) + S (واقعي) + T (منطقي) + D (ديناميكي)", traits: ["يغير السرعة حسب الطريق – يقود بثبات، لكنه يهدئ عندما يكون الطريق وعِراً، ويسرع عندما يكون ممهداً.", "يسمع للفريق ثم يقرر – يستشير قبل أن يحسم، لكنه لا يتخلى عن مسؤوليته.", "يصحح المسار دون خسائر – يعدل الخطة قبل أن تتعطل، وكأنه يرى المستقبل بخطوة."], environment: "عملياً: إدارة فرق في بيئات متغيرة، مشاريع تحتاج إلى تعديلات مستمرة. دراسياً: إدارة المشاريع، الهندسة العملية، التسويق." },
-        "ESTP": { nameAr: "المقدام", nameEn: "The Bold", axes: "E (اجتماعي) + S (واقعي) + T (منطقي) + P (عفوي)", traits: ["بطل المغامرة – يخوض ما يخافه غيره، ويحل المشكلة في اللحظة دون تخطيط مسبق.", "لحظي بامتياز – لا يهتم بالماضي ولا يقلق من المستقبل، كل اهتمامه في 'الآن'.", "يقرأ غرفة كاملة في دقائق – يعرف من الذي يحب ومن الذي يكره، وكيف يتعامل مع كل شخص."], environment: "عملياً: عمل ميداني، مبيعات، ريادة أعمال، مجالات رياضية، فرق طوارئ. دراسياً: الرياضة، التسويق، إدارة الأزمات، التدريب العملي." },
-        "ESWJ": { nameAr: "الخبير", nameEn: "The Expert", axes: "E (اجتماعي) + S (واقعي) + W (حكيم) + J (منظم)", traits: ["خبير يعرف كل كبيرة وصغيرة في مجاله – يُسأل فيجيب، ويُستشار فيفتي، وثقته في علمه عالية.", "يقود بالقدوة لا بالأوامر – يبذل جهداً أكبر من فريقه، فيحترمونه ويتبعونه.", "ينظم المعرفة ويشاركها – لا يبخل بعلمه، بل يوثقه وينشره لمن يحتاج."], environment: "عملياً: مجالات إدارية وخدمية (إدارة مستشفيات، تنظيم فعاليات، قيادة فرق عمل تطوعي). دراسياً: الإدارة الصحية، الخدمة الاجتماعية، إدارة المؤسسات، الخبرة العملية." },
-        "ESWD": { nameAr: "الميداني", nameEn: "The Field Specialist", axes: "E (اجتماعي) + S (واقعي) + W (حكيم) + D (ديناميكي)", traits: ["في الميدان كما في بيته – يتنقل بين المواقع بسهولة، ويتعامل مع المتغيرات بمرونة.", "يخدم الفريق من الخط الأمامي – لا يقف خلف مكتب، بل يشارك في العمل الميداني.", "يعدل الخطط وفق واقع الأرض – لا يتشبث بنظرية لا تنطبق على أرض الواقع."], environment: "عملياً: قيادة فرق في بيئات متغيرة (إدارة مشاريع إنسانية، إشراف على فرق مبيعات ميدانية). دراسياً: العمل الميداني، الإدارة الميدانية، العلاقات العامة، إدارة المشاريع." },
-        "ESWP": { nameAr: "المتحدث", nameEn: "The Spokesperson", axes: "E (اجتماعي) + S (واقعي) + W (حكيم) + P (عفوي)", traits: ["يعبر عن المجموعة كأنه صوتها الوحيد – يستطيع تلخيص مشاعر وآراء الكثيرين في كلمات قليلة.", "عفوي في كلامه صادق في شعوره – لا يتكلف، فيصدقه الناس ويحبونه.", "يتحدث فينقل صورة حية – كأنه يرسم بالكلمات، فيرى السامعون ما يصفه."], environment: "عملياً: مجالات تفاعلية تتطلب عفوية (ضيافة، سياحة، تنظيم فعاليات صغيرة). دراسياً: العلاقات العامة، الإعلام، السياحة، الخدمة الاجتماعية." },
-        "ESFJ": { nameAr: "الراعي", nameEn: "The Patron", axes: "E (اجتماعي) + S (واقعي) + F (عاطفي) + J (منظم)", traits: ["يرعى الجميع كأنهم عائلته – يتبنى مسؤولية سعادة من حوله، ويعمل بجد لراحتهم.", "ينظم الحياة الاجتماعية لمن حوله – هو من يتصل، ومن يخطط، ومن يتذكر الجميع.", "يقدم الكثير وقد لا يجد من يقدم له – عطاؤه قد يستهلكه، ويحتاج من يذكره بأن له حقوقاً أيضاً."], environment: "عملياً: مجالات الضيافة، الرعاية الصحية، التعليم، تنظيم الفعاليات، العلاقات العامة. دراسياً: إدارة الفنادق، العلاقات العامة، التمريض، التعليم، إدارة الفعاليات." },
-        "ESFD": { nameAr: "المُؤنِس", nameEn: "The Companion", axes: "E (اجتماعي) + S (واقعي) + F (عاطفي) + D (ديناميكي)", traits: ["يُؤنِس الوحدة ويكسر الجليد – حيثما حل، شعر الناس بالراحة والدفء.", "يتكيف مع أي مزاج أو حالة – يعرف متي يضحك ومتى يصمت، ومتى يتحرك ومتى ينتظر.", "يرافق من يحتاج إلى مرافق – كظله، موجود عند الحاجة، غير ثقيل في غيرها."], environment: "عملياً: بيئات رعاية متغيرة (إدارة فعاليات اجتماعية متنوعة، تنسيق في المستشفيات). دراسياً: إدارة الرعاية الصحية، إدارة الفعاليات، الخدمة الاجتماعية التفاعلية." },
-        "ESFP": { nameAr: "المُتألِّق", nameEn: "The Brilliant", axes: "E (اجتماعي) + S (واقعي) + F (عاطفي) + P (عفوي)", traits: ["يتألق في الضوء ويضيء من حوله – كنجم في سماء الحفلات، يجذب الأنظار ويترك أثراً.", "يضحك من قلبه ويُضحك من حوله – مرح طبيعي، لا يتكلف، فيحب الناس قربه.", "يعيش الحاضر بكامل طاقته – لا يهتم كثيراً بالماضي ولا المستقبل، المهم هو الآن والمتعة الآن."], environment: "عملياً: مجالات فنية وترفيهية (تمثيل، تقديم برامج، تنظيم حفلات، سياحة). دراسياً: الفنون المسرحية، الإعلام، السياحة، إدارة الفعاليات، الترفيه." }
-      };
+/* ---------- بطاقة الصورة (Canvas) ---------- */
+function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function wrapLines(c, text, maxW) { const words = text.split(' '), lines = []; let cur = ''; words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur); return lines; }
+async function makeCard(r) {
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d'); if (!c) throw new Error('canvas');
+  try { await Promise.race([Promise.all([document.fonts.load('700 60px "IBM Plex Sans Arabic"'), document.fonts.load('500 40px "IBM Plex Sans Arabic"'), document.fonts.load('600 100px "IBM Plex Mono"')]), new Promise(res => setTimeout(res, 2500))]); } catch (e) { /* ignore */ }
+  const AR = '"IBM Plex Sans Arabic","Tajawal",sans-serif', MONO = '"IBM Plex Mono",ui-monospace,Menlo,monospace', col = r.group.color;
+  c.fillStyle = '#06070d'; c.fillRect(0, 0, W, H);
+  let g = c.createRadialGradient(W / 2, -80, 40, W / 2, 360, 1150); g.addColorStop(0, hexA(col, .6)); g.addColorStop(1, hexA(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  g = c.createRadialGradient(0, H, 40, 0, H, 950); g.addColorStop(0, hexA(col, .3)); g.addColorStop(1, hexA(col, 0)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  const rnd = mulberry(7); for (let i = 0; i < 140; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.1 + rnd() * 0.35).toFixed(2) + ')'; c.beginPath(); c.arc(rnd() * W, rnd() * H, 0.8 + rnd() * 1.8, 0, 7); c.fill(); }
+  c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 2; rr(c, 50, 50, W - 100, H - 100, 56); c.stroke();
+  c.textBaseline = 'alphabetic'; c.textAlign = 'center';
+  c.direction = 'ltr'; c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '500 30px ' + MONO; c.fillText("R A M A ' S   T Y P E   I N D I C A T O R", W / 2, 150);
+  c.direction = 'rtl'; c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '500 36px ' + AR; c.fillText('نتيجة اختبار RTI', W / 2, 215);
+  // الرمز
+  c.direction = 'ltr'; c.font = '600 190px ' + MONO; c.textAlign = 'left';
+  const sp = 28, ws = r.code.split('').map(ch => c.measureText(ch).width), tw = ws.reduce((a, b) => a + b, 0) + sp * 3; let x = (W - tw) / 2;
+  const gr = c.createLinearGradient(0, 330, 0, 520); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, col); c.fillStyle = gr;
+  r.code.split('').forEach((ch, i) => { c.fillText(ch, x, 520); x += ws[i] + sp; });
+  c.textAlign = 'center'; c.direction = 'rtl'; c.fillStyle = '#fff'; c.font = '700 112px ' + AR; c.fillText(r.p[0], W / 2, 700);
+  c.direction = 'ltr'; c.fillStyle = 'rgba(255,255,255,.6)'; c.font = '500 42px ' + MONO; c.fillText(r.p[1], W / 2, 770);
+  // المجموعة
+  c.direction = 'rtl'; c.font = '600 40px ' + AR; const gt = r.group.ar, gw = c.measureText(gt).width + 190;
+  rr(c, (W - gw) / 2, 820, gw, 80, 40); c.fillStyle = hexA(col, .2); c.fill(); c.strokeStyle = hexA(col, .8); c.lineWidth = 2; c.stroke();
+  c.fillStyle = '#fff'; c.fillText(gt, W / 2 + 50, 874); c.direction = 'ltr'; c.fillStyle = col; c.font = '600 40px ' + MONO; c.fillText(r.gkey, (W - gw) / 2 + 75, 874);
+  // الأشرطة
+  const bx = 120, bw = W - 240; let y = 972;
+  r.axes.forEach(a => {
+    const di = a.L.indexOf(a.dom);
+    c.textAlign = 'right'; c.direction = 'rtl'; c.fillStyle = 'rgba(255,255,255,.75)'; c.font = '500 34px ' + AR; c.fillText(a.ax.name, bx + bw, y);
+    c.textAlign = 'left'; c.direction = 'ltr'; c.fillStyle = '#fff'; c.font = '600 34px ' + MONO; c.fillText(a.dom + ' ' + a.pct[di] + '%', bx, y);
+    const by = y + 22; c.save(); rr(c, bx, by, bw, 30, 15); c.clip(); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(bx, by, bw, 30);
+    let sx = bx; a.pct.forEach((p, i) => { const w = bw * p / 100; if (w > 0) { c.fillStyle = i === di ? col : 'rgba(255,255,255,.2)'; c.fillRect(sx, by, Math.max(0, w - 3), 30); } sx += w; }); c.restore();
+    c.font = '500 28px ' + MONO; c.fillStyle = 'rgba(255,255,255,.55)'; const ly = by + 70;
+    c.textAlign = 'left'; c.fillText(a.L[0] + ' ' + a.pct[0] + '%', bx, ly); c.textAlign = 'center'; c.fillText(a.L[1] + ' ' + a.pct[1] + '%', W / 2, ly); c.textAlign = 'right'; c.fillText(a.L[2] + ' ' + a.pct[2] + '%', bx + bw, ly);
+    y += 131;
+  });
+  // الصفات
+  c.textAlign = 'center'; c.direction = 'rtl'; c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '500 30px ' + AR; c.fillText('صفاتي الرئيسية', W / 2, 1535);
+  c.fillStyle = '#fff'; c.font = '500 38px ' + AR; let ty = 1598;
+  r.p[2].forEach(t => { const k = t.indexOf(' – '), head = k > 0 ? t.slice(0, k) : t; wrapLines(c, '• ' + head, 880).slice(0, 1).forEach(l => { c.fillText(l, W / 2, ty); ty += 56; }); });
+  // التوقيع
+  c.direction = 'ltr'; c.fillStyle = '#fff'; c.font = '600 58px ' + MONO; c.fillText('@rti_140', W / 2, 1790);
+  c.direction = 'rtl'; c.fillStyle = 'rgba(255,255,255,.5)'; c.font = '500 28px ' + AR; c.fillText('اكتشف نمطك على تيك توك', W / 2, 1838);
+  return cv;
+}
+async function saveImage() {
+  if (!lastRes) return; const btn = $('#saveImgBtn'); btn.disabled = true;
+  try {
+    const cv = await makeCard(lastRes);
+    cv.toBlob(blob => {
+      btn.disabled = false;
+      if (!blob) { toast('تعذّر إنشاء الصورة'); return; }
+      const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'RTI-' + lastRes.code + '.png'; document.body.appendChild(a); a.click(); a.remove();
+      const w = $('#prevWrap'); w.hidden = false; w.innerHTML = '<img alt="بطاقة نتيجتك" src="' + url + '"><p>إذا لم يبدأ التنزيل، اضغط مطولاً على الصورة لحفظها.</p>';
+      toast('تم إنشاء البطاقة');
+    }, 'image/png');
+  } catch (e) { btn.disabled = false; toast('تعذّر إنشاء الصورة على هذا المتصفح'); }
+}
 
-      const patternCodes = [
-        "INTJ","INTD","INTP","INWJ","INWD","INWP","INFJ","INFD","INFP",
-        "CNTJ","CNTD","CNTP","CNWJ","CNWD","CNWP","CNFJ","CNFD","CNFP",
-        "ENTJ","ENTD","ENTP","ENWJ","ENWD","ENWP","ENFJ","ENFD","ENFP",
-        "IGTJ","IGTD","IGTP","IGWJ","IGWD","IGWP","IGFJ","IGFD","IGFP",
-        "CGTJ","CGTD","CGTP","CGWJ","CGWD","CGWP","CGFJ","CGFD","CGFP",
-        "EGTJ","EGTD","EGTP","EGWJ","EGWD","EGWP","EGFJ","EGFD","EGFP",
-        "ISTJ","ISTD","ISTP","ISWJ","ISWD","ISWP","ISFJ","ISFD","ISFP",
-        "CSTJ","CSTD","CSTP","CSWJ","CSWD","CSWP","CSFJ","CSFD","CSFP",
-        "ESTJ","ESTD","ESTP","ESWJ","ESWD","ESWP","ESFJ","ESFD","ESFP"
-      ];
+/* ---------- جدول الأنماط ---------- */
+const filt = { q: '', group: null, letters: {} };
+const norm = s => String(s).toLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
+function buildHero() {
+  $('#heroGroups').innerHTML = GORDER.map(k => `<button type="button" class="vtile" style="--g:${GROUPS[k].color}" data-group="${k}" aria-label="${GROUPS[k].ar}"><span class="vc">${k}</span><span class="vn">${GROUPS[k].ar}</span><span class="vs">${GSUB[k]}</span></button>`).join('');
+  $$('#heroGroups .vtile').forEach(b => b.addEventListener('click', () => { clearFilters(); filt.group = b.dataset.group; syncFilterUI(); applyFilters(); switchView('patterns'); }));
+}
+function buildPatterns() {
+  $('#legend').innerHTML = AXES.map(ax => `<div class="lg-row"><div class="lg-name">${ax.name}</div><div class="lg-chips">${ax.letters.map((l, i) => `<button type="button" class="lchip${i === 1 ? ' mid' : ''}" data-ax="${ax.id}" data-l="${l}" aria-pressed="false"><b>${l}</b><span>${LET[l]}</span></button>`).join('')}</div></div>`).join('');
+  $('#groupChips').innerHTML = GORDER.map(k => `<button type="button" class="gchip" style="--g:${GROUPS[k].color}" data-group="${k}" aria-pressed="false"><b>${k}</b>${GROUPS[k].ar}</button>`).join('');
+  let h = '';
+  GORDER.forEach(k => {
+    let cells = '';
+    ['I', 'C', 'E'].forEach(a1 => ['J', 'D', 'P'].forEach(a4 => { const code = a1 + k[0] + k[1] + a4, p = PATTERNS[code]; cells += `<button type="button" class="cell" data-code="${code}" aria-label="${code} ${esc(p[0])}"><span class="cc">${code}</span><span class="cn">${esc(p[0])}</span></button>`; }));
+    h += `<div class="grp" style="--g:${GROUPS[k].color}" data-g="${k}"><div class="grp-h"><span class="grp-code">${k}</span><span class="grp-name">${GROUPS[k].ar}</span></div><div class="cells">${cells}</div></div>`;
+  });
+  $('#patternsGrid').innerHTML = h;
+  $$('#patternsGrid .cell').forEach(b => b.addEventListener('click', () => openPattern(b.dataset.code)));
+  $$('.lchip').forEach(b => b.addEventListener('click', () => { const ax = b.dataset.ax, l = b.dataset.l; if (filt.letters[ax] === l) delete filt.letters[ax]; else filt.letters[ax] = l; syncFilterUI(); applyFilters(); }));
+  $$('.gchip').forEach(b => b.addEventListener('click', () => { filt.group = filt.group === b.dataset.group ? null : b.dataset.group; syncFilterUI(); applyFilters(); }));
+  $('#searchInput').addEventListener('input', e => { filt.q = norm(e.target.value); applyFilters(); });
+  $('#clearFilters').addEventListener('click', () => { clearFilters(); syncFilterUI(); applyFilters(); });
+}
+function clearFilters() { filt.q = ''; filt.group = null; filt.letters = {}; $('#searchInput').value = ''; }
+function syncFilterUI() {
+  $$('.lchip').forEach(b => b.setAttribute('aria-pressed', String(filt.letters[b.dataset.ax] === b.dataset.l)));
+  $$('.gchip').forEach(b => b.setAttribute('aria-pressed', String(filt.group === b.dataset.group)));
+}
+function applyFilters() {
+  const letters = Object.values(filt.letters); let shown = 0;
+  $$('#patternsGrid .cell').forEach(b => {
+    const code = b.dataset.code, p = PATTERNS[code];
+    let ok = true;
+    if (filt.group && groupOf(code) !== filt.group) ok = false;
+    if (ok && letters.some(l => code.indexOf(l) < 0)) ok = false;
+    if (ok && filt.q && !(norm(code).includes(filt.q) || norm(p[0]).includes(filt.q) || norm(p[1]).includes(filt.q))) ok = false;
+    b.classList.toggle('off', !ok); if (ok) shown++;
+  });
+  $$('#patternsGrid .grp').forEach(g => { g.hidden = !$$('.cell:not(.off)', g).length; });
+  $('#countInfo').textContent = 'يظهر ' + shown + ' من 81 نمطاً';
+  $('#emptyMsg').hidden = shown > 0;
+}
 
-      function buildInteractivePatternsGrid() {
-        const container = document.getElementById('patternsGridContainer');
-        container.innerHTML = '';
-        for (let clusterRow = 0; clusterRow < 3; clusterRow++) {
-          const rowDiv = document.createElement('div'); rowDiv.className = 'cluster-row';
-          for (let clusterCol = 0; clusterCol < 3; clusterCol++) {
-            const clusterDiv = document.createElement('div'); clusterDiv.className = 'cluster';
-            for (let r = 0; r < 3; r++) {
-              for (let c = 0; c < 3; c++) {
-                const cellIndex = (clusterRow * 3 + r) * 9 + (clusterCol * 3 + c);
-                const code = patternCodes[cellIndex];
-                const detail = patternsDetails[code];
-                const cell = document.createElement('div');
-                cell.className = 'pattern-cell';
-                cell.textContent = code;
-                cell.dataset.code = code;
-                cell.addEventListener('click', () => {
-                  if (!detail) return;
-                  let html = `<h2>${detail.nameAr} (${detail.nameEn})</h2>`;
-                  html += `<div class="detail-section"><div class="detail-title">المحاور الأربعة</div><p>${detail.axes}</p></div>`;
-                  html += `<div class="detail-section"><div class="detail-title">ثلاث صفات مختصرة</div><ul style="text-align:right; padding-right:1.5rem;">${detail.traits.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
-                  html += `<div class="detail-section"><div class="detail-title">البيئة العملية والدراسية</div><p>${detail.environment}</p></div>`;
-                  patternInfoContent.innerHTML = html;
-                  patternInfoModal.classList.add('show');
-                });
-                clusterDiv.appendChild(cell);
-              }
-            }
-            rowDiv.appendChild(clusterDiv);
-          }
-          container.appendChild(rowDiv);
-        }
-      }
-
-      function initTest() {
-        currentIndex = 0;
-        answers = new Array(60).fill(null);
-        renderQuestion();
-        updateProgressAndNav();
-        checkAllAnswered();
-      }
-      initTest();
-      buildInteractivePatternsGrid();
-
-      patternInfoModal.addEventListener('click', (e) => { if (e.target === patternInfoModal) patternInfoModal.classList.remove('show'); });
-      const closeBtnModal = document.createElement('button');
-      closeBtnModal.textContent = 'إغلاق';
-      closeBtnModal.className = 'close-modal';
-      closeBtnModal.addEventListener('click', () => patternInfoModal.classList.remove('show'));
-      patternInfoContent.appendChild(closeBtnModal);
-
-      // خلفية الكانفاس
-      const canvas = document.getElementById('constellationCanvas');
-      const ctx = canvas.getContext('2d');
-      let w, h, particles = [];
-      function resizeCanvas() {
-        w = window.innerWidth;
-        h = window.innerHeight;
-        canvas.width = w; canvas.height = h;
-        particles = [];
-        for (let i = 0; i < 70; i++) particles.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.15, r: Math.random() * 2 + 1 });
-      }
-      function draw() {
-        ctx.clearRect(0, 0, w, h);
-        for (let p of particles) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; p.x = Math.min(w, Math.max(0, p.x)); p.y = Math.min(h, Math.max(0, p.y)); }
-        for (let i = 0; i < particles.length; i++) for (let j = i+1; j < particles.length; j++) { const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y, dist = Math.hypot(dx, dy); if (dist < 130) { ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.strokeStyle = `rgba(160, 190, 255, ${0.2 * (1 - dist/150)})`; ctx.stroke(); } }
-        for (let p of particles) { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fillStyle = 'rgba(255, 250, 210, 0.9)'; ctx.fill(); }
-        requestAnimationFrame(draw);
-      }
-      window.addEventListener('resize', () => { resizeCanvas(); });
-      resizeCanvas();
-      draw();
-    })();
-  </script>
+/* ---------- التهيئة ---------- */
+load(); buildLikert(); buildHero(); buildPatterns(); applyFilters(); renderTest(); updateStartLabel();
+const h0 = (location.hash || '').replace('#', ''); if (['test', 'patterns'].indexOf(h0) >= 0) switchView(h0);
+})();
+</script>
 </body>
 </html>
